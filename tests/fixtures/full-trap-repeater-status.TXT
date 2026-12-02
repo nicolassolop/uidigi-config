@@ -20,6 +20,7 @@ EastPath               =
 WestPath               =
 
 // ---- Digipeating ----
+DigipeaterEnable       = 1
 UIDigiCall             = WIDE1-1,WIDE7-7,WIDE6-6,WIDE5-5,WIDE4-4
 UIFloodCall            = NOFLD
 UITraceCall            = WIDE
