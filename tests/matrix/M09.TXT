@@ -1,0 +1,5 @@
+DigipeaterCallsign =
+BeaconDestination = apnu3b-16
+AuxDestination = LU9CNSXY-3
+UIFloodCall =
+UITraceCall = TRACE-0

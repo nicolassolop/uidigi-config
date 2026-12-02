@@ -1,0 +1,2 @@
+DigipeaterCallsign = LU9CNS-1
+DigipeaterAlias =

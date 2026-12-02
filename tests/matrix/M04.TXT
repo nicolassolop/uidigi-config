@@ -1,0 +1,9 @@
+txdelay = 9
+   frack = 7
+Maxframes = 2
+RetryX = 3
+PreeemptedDigipeat = 3
+PPersist = 5
+SlotTime 20
+UIDIGICallSubstitution = 0
+UIDigiCall = WIDE1-1

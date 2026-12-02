@@ -1,0 +1,5 @@
+Beacon1Text =
+Beacon2Text = xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+Beacon3Text =    hola   
+InfoText = !3434.30S/05827.91W# a//b
+SysopPassword = // secreto

@@ -1,0 +1,7 @@
+Maxframe = 2 // two
+Retry = 5
+UIPID = 0 /* c */
+RespTime = 50
+LinkCheck = 60
+*/
+Frack = 9

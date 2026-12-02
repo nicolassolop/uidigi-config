@@ -1,0 +1,8 @@
+// TxDelay = 5
+/*
+TxDelay = 6
+*/
+/* Frack = 1 */
+Frack = 2
+*/
+Retry = 3

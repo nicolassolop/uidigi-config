@@ -1,0 +1,6 @@
+Beacon2Path =
+Beacon3Path = WIDE3-3
+UIDigiCall = WIDE1-1,WIDE7-7,WIDE6-6,WIDE5-5,WIDE4-4,WIDE3-3,WIDE3-2,WIDE2-2,WIDE2-1
+BudList = LU1ABC-1 LU2DEF
+PreemptCalls = WIDE2-2,,TRACE
+PreemptAdd = wide2-2

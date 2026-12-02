@@ -1,0 +1,10 @@
+TxDelay =
+FullDuplex = 300
+PPersistance = 70000
+SlotTime = -1
+Frack = 12abc
+Maxframe = abc
+Retry = 0x10
+RespTime =   42   
+LinkCheck = +7
+AuxRate = 4294967297
