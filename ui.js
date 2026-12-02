@@ -19,7 +19,7 @@
     const a = saved.answers;
     answers.type = a.type || answers.type;
     answers.call = a.call || "";
-    if (typeof a.trap === "boolean") answers.trap = a.trap;
+    if (a.trap !== undefined) answers.trap = U.trapProfile(a);
     answers.station = Object.assign(answers.station, a.station, { phg: Object.assign(U.emptyPhg(), a.station && a.station.phg) });
     answers.extras = (a.extras || []).slice(0, 2).map((e) => Object.assign(U.defaultExtra(e.kind), e, { phg: Object.assign(U.emptyPhg(), e.phg) }));
     while (answers.extras.length < 2) answers.extras.push(U.defaultExtra("none"));
@@ -430,13 +430,14 @@
   $("#import").addEventListener("change", async (ev) => {
     const file = ev.target.files[0];
     if (!file) return;
-    const { values: v, unknown } = U.parse(await file.text());
+    const { values: v, unknown, missing } = U.parse(await file.text());
     overrides = {};
     for (const f of U.FIELDS) overrides[f.key] = v[f.key];
     overrides._version = v._version;
     const msg = $("#import-msg");
     msg.hidden = false;
-    msg.textContent = t("import.ok", { name: file.name }) + (unknown.length ? t("import.unknown", { list: unknown.join(", ") }) : "");
+    msg.textContent = t("import.ok", { name: file.name }) + (unknown.length ? t("import.unknown", { list: unknown.join(", ") }) : "")
+      + (missing.length ? t("import.missing", { list: missing.join(", ") }) : "");
     ev.target.value = "";
     refresh();
   });
@@ -525,6 +526,7 @@
 
   // ---- Verificación de la imagen UIDIGI.BIN (solo lectura, sin descarga) ----
   const FW = window.UIDIGI_FW;
+  const SIM = window.UIDGCFG32_SIM;
   let fw = null; // { name, bytes, hash }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   $("#fw-file").addEventListener("change", async (ev) => {
@@ -547,20 +549,27 @@
       <li>SHA-256: <code>${esc(fw.hash || "—")}</code><br>${esc(known ? t("fw.known", { name: known }) : t("fw.unknown"))}</li>
     </ul>`;
     if (!c.ok) { out.innerHTML = h + `<p class="msg bad">${esc(t("fw.reject"))}</p>`; return; }
-    let r;
-    try { r = FW.apply(fw.bytes, U.parse(U.generate(values)).values); }
-    catch (e) { out.innerHTML = h + `<p class="msg bad">${esc(t("fw.cfgerr"))}</p>`; return; }
+    if (Object.keys(U.validate(values)).length) { out.innerHTML = h + `<p class="msg bad">${esc(t("fw.cfgerr"))}</p>`; return; }
+    // Lo que haría UIDGCFG32 con el UIDIGI.TXT que se descarga (uidgcfg.js).
+    const r = SIM.simulate(fw.bytes, U.generate(values));
     const show = (v) => (v === "" ? `<em>${esc(t("fw.empty"))}</em>` : `<code>${esc(v)}</code>`);
-    const rows = r.fields.filter((f) => f.changed || (f.kept && f.before !== ""));
-    h += `<p class="msg ok">${esc(t("fw.summary", { n: r.changedBytes, f: r.fields.filter((f) => f.changed).length,
+    const con = `<pre class="fwconsole">${esc(r.console.join("\n"))}</pre>`;
+    if (!r.written) { out.innerHTML = h + `<p class="msg bad">${esc(t("fw.nowrite"))}</p>` + con; return; }
+    const changed = r.fields.filter((f) => f.changed);
+    const rows = r.fields.filter((f) => f.changed || f.outcome !== "set");
+    h += `<p class="msg ok">${esc(t("fw.summary", { n: changed.reduce((n, f) => n + f.changed, 0), f: changed.length,
       from: FW.toHex(FW.CFG_START), to: FW.toHex(FW.CFG_END - 1) }))}</p>`;
+    if (r.uncertain.length) h += `<p class="msg bad">${esc(t("fw.uncertain"))} ${esc(r.uncertain.join("; "))}</p>`;
+    if (r.notes.length) h += `<p class="msg warnbox">${esc(r.notes.join("; "))}</p>`;
     h += `<div class="fwtable-wrap"><table class="fwtable"><thead><tr><th>${esc(t("fw.th.key"))}</th><th>${esc(t("fw.th.off"))}</th>`
-      + `<th>${esc(t("fw.th.before"))}</th><th>${esc(t("fw.th.after"))}</th></tr></thead><tbody>`;
+      + `<th>${esc(t("fw.th.before"))}</th><th>${esc(t("fw.th.after"))}</th><th>${esc(t("fw.th.how"))}</th></tr></thead><tbody>`;
     for (const f of rows) {
-      h += `<tr class="${f.kept ? "kept" : ""}"><td>${esc(f.key)}</td><td><code>${FW.toHex(f.offset)}</code> (${f.length})</td>`
-        + `<td>${show(f.before)}</td><td>${f.kept ? esc(t("fw.kept")) : show(f.after)}</td></tr>`;
+      const kept = f.outcome !== "set" && !f.changed;
+      h += `<tr class="${kept ? "kept" : ""}"><td>${esc(f.key)}</td><td><code>${FW.toHex(f.offset)}</code> (${f.length})</td>`
+        + `<td>${show(f.before)}</td><td>${show(f.after)}</td><td>${esc(t("fw.o." + f.outcome))}${f.changed ? ` · ${esc(t("fw.bytes", { n: f.changed }))}` : ""}</td></tr>`;
     }
     h += "</tbody></table></div>";
+    h += `<details><summary>${esc(t("fw.console"))}</summary>${con}</details>`;
     h += `<p class="msg warnbox">${t("fw.nodl")}</p>`;
     out.innerHTML = h;
   }

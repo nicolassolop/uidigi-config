@@ -39,7 +39,7 @@ Requisitos del manual: TNC-2 o clon 100 % compatible (Z80) con **32 KB de RAM** 
 
 1. **Tipo de digipeater**
    - **Fill-in:** repite solo `WIDE1-1`.
-   - **Full:** repite `WIDE1-1` y `WIDEn-N` insertando su indicativo en la ruta. Opcionalmente corta las rutas `WIDE4-4` a `WIDE7-7` (las repite una vez y las termina), como recomienda N8DEU.
+   - **Full:** repite `WIDE1-1` y `WIDEn-N` insertando su indicativo en la ruta. Puede cortar las rutas largas (las repite una vez y las termina), como recomienda N8DEU. Tres perfiles: **estándar** `WIDE7-7` a `WIDE4-4`; **estricto** (N8DEU), que suma `WIDE3-3` y `WIDE3-2`; y **sin corte**. Con `WIDE1-1` son 6 u 8 indicativos, dentro del máximo de 8 de UIDigiCall; UIDGCFG32 ignora sin aviso los que sobran.
 2. **Estación:** indicativo, símbolo del mapa (galería con dibujos), comentario y PHG opcional. Por defecto el símbolo es `1#` para fill-in, `L#` para full con corte de rutas y `/#` para full sin corte.
 3. **Ubicación:** en un mapa de OpenStreetMap, buscando una dirección o con la ubicación del dispositivo.
 4. **Balizas:** hasta 3, todas opcionales.
@@ -53,7 +53,7 @@ Cada opción tiene ayuda contextual. El **modo experto** muestra todos los pará
 
 | Parámetro | Asistente | Original 1.9b3 | Motivo |
 |---|---|---|---|
-| UIDigiCall | `WIDE1-1` (+ `WIDE7-7…WIDE4-4` en full con corte) | `RELAY,WIDE,TRACE` | New-N; corte de rutas largas según N8DEU |
+| UIDigiCall | `WIDE1-1` (+ `WIDE7-7…WIDE4-4`, y `WIDE3-3,WIDE3-2` en el perfil estricto) | `RELAY,WIDE,TRACE` | New-N; corte de rutas largas según N8DEU |
 | UITraceCall / UITRACEOptions | full: `WIDE` / 2 | `TRACE` / 0 | Inserta el indicativo y marca `WIDEn*` (N8DEU) |
 | UIFloodCall | `NOFLD` | `WIDE` | Ver "Campos vacíos" |
 | UITraceCall en fill-in | `NOTRC` | `TRACE` | Ver "Campos vacíos" |
@@ -64,11 +64,22 @@ Cada opción tiene ayuda contextual. El **modo experto** muestra todos los pará
 
 ### Campos vacíos: usá UIGOLD.BIN
 
-Si un campo queda vacío en el `.txt`, el configurador conserva el valor que ya trae el `.BIN` (FAQ 1.2, N8DEU). Comparando byte a byte, el `UIDIGI.BIN` original trae `WIDE,WIDE` en Beacon2Path, `TRACE7-7` en Beacon3Path, `WIDE` en UIFloodCall y `TRACE` en UITraceCall. Por eso:
+Qué hace `UIDGCFG32.EXE` con una clave vacía depende del tipo (análisis de su código, [docs/UIDGCFG32.md](docs/UIDGCFG32.md)):
 
-- el asistente escribe `NOFLD`/`NOTRC` (alias que no coinciden con ninguna ruta) en vez de dejarlos vacíos. Si no, un fill-in repetiría `WIDE2-2`;
-- las ranuras de baliza sin usar llevan intervalo 0 y un estado corto en lugar de texto vacío;
-- para balizas con ruta vacía (directas) conviene partir de [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin) de N8DEU: es el mismo firmware con esas dos rutas en blanco (difiere del original solo en 20 bytes).
+| Tipo | Efecto de la clave vacía |
+|---|---|
+| Número | 0 |
+| Ruta | Se vacía |
+| Texto | Se vacía |
+| Alias del digi | Copia el indicativo |
+| UIFloodCall o UITraceCall | Conserva el del `.BIN` |
+
+Una clave **ausente** siempre conserva el valor del `.BIN`. Por eso:
+
+- **Claves que no se escriben vacías.** El asistente omite el alias, la contraseña, los números y los indicativos vacíos, y deja un comentario: así se conserva el valor del `.BIN`.
+- **UIFloodCall y UITraceCall.** Escribe `NOFLD`/`NOTRC`, alias que no coinciden con ninguna ruta, porque no hay forma de vaciarlos. El `UIDIGI.BIN` original trae `WIDE` y `TRACE`; si no, un fill-in repetiría `WIDE2-2`.
+- **Ranuras de baliza sin usar.** Llevan intervalo 0 y un estado corto.
+- **Balizas con ruta vacía (directas).** Conviene partir de [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin) de N8DEU. El `UIDIGI.BIN` original trae `WIDE,WIDE` y `TRACE7-7` en las rutas 2 y 3, y al vaciarlas UIDGCFG32 deja los bytes de SSID de cada entrada. N8DEU observó que así no quedan en blanco. UIGOLD.BIN es el mismo firmware con esas rutas en cero (difiere del original en 20 bytes).
 
 ### Cómo grabar la EPROM
 
@@ -96,9 +107,9 @@ El nombre del objeto de repetidora es la frecuencia completada con espacios hast
 
 ### Verificar tu UIDIGI.BIN (vista previa)
 
-En el paso 5 podés elegir tu `UIDIGI.BIN` o `UIGOLD.BIN`. Se lee solo en el navegador y se comprueba tamaño (32 039 bytes), firma `UIDIGI19` en 0x03B y SHA-256 (reconoce UIDIGI.BIN 1.9b3 y UIGOLD.BIN). Después muestra qué bytes cambiaría la configuración, campo por campo, y garantiza que nada fuera de 0x043–0x4C4 se toca.
+En el paso 5 podés elegir tu `UIDIGI.BIN` o `UIGOLD.BIN`. Se lee solo en el navegador y se comprueba tamaño (32 039 bytes), firma `UIDIGI19` en 0x03B y SHA-256 (reconoce UIDIGI.BIN 1.9b3 y UIGOLD.BIN). Después simula lo que haría `UIDGCFG32.EXE` con el `.TXT` que descargás: muestra los bytes que cambian campo por campo, los mensajes del programa y garantiza que nada fuera de 0x03B–0x4C4 se toca.
 
-La simulación sigue el comportamiento de `UIDGCFG32.EXE` deducido de su código: un valor vacío conserva lo que ya tiene el BIN (por ejemplo el alias `AA00AA` y la clave de sysop de fábrica). **Todavía no se comparó byte a byte con la salida real del configurador, así que no se ofrece descargar el BIN.** El mapa de offsets está en `firmware.js`.
+La simulación ([`uidgcfg.js`](uidgcfg.js)) reproduce el código de UIDGCFG32 según su desensamblado ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) y es determinista. **Todavía no se comparó byte a byte con la salida real del programa, así que no se ofrece descargar el BIN.** Para hacer esa comparación hay una matriz de 18 casos y una página de verificación ([docs/MATRIZ.md](docs/MATRIZ.md), [`tools/verify.html`](tools/verify.html)). Las fuentes y sus contradicciones, por versión, están en [docs/FUENTES.md](docs/FUENTES.md).
 
 ### Verificación del perfil Full
 
@@ -109,7 +120,15 @@ Cada valor del perfil Full está contrastado con la documentación original, N8D
 - En el navegador: abrí `tests/index.html` (por ejemplo https://nicolassolop.github.io/uidigi-config/tests/).
 - Con Node 18 o posterior: `node --test tests/`.
 
-Cubren rangos, importación del `UIDIGI.TXT` original, lectura y simulación del BIN (`tests/fixtures/*-cfg.hex`: solo la zona de configuración de UIDIGI.BIN y UIGOLD.BIN, sin código del firmware), ida y vuelta sin pérdida, formatos APRS y cuatro escenarios de referencia (`tests/fixtures/*.TXT`). Los escenarios se escribieron a mano según la documentación; **todavía no se compararon con la salida de `UIDGCFG.EXE`**.
+Cubren:
+
+- rangos e importación del `UIDIGI.TXT` original;
+- lectura del BIN y simulación de UIDGCFG32 (`tests/fixtures/*-cfg.hex`: solo la zona de configuración de UIDIGI.BIN y UIGOLD.BIN, sin código del firmware);
+- los 18 casos de la matriz, con predicciones escritas a mano;
+- perfiles de trapping, ida y vuelta sin pérdida y formatos APRS;
+- seis escenarios de referencia (`tests/fixtures/*.TXT`).
+
+**Todavía no se compararon con la salida real de `UIDGCFG32.EXE` ni de `UIDGCFG.EXE`.**
 
 ### Advertencia
 
@@ -150,7 +169,7 @@ Manual requirements: a TNC-2 or 100% compatible clone (Z80) with **32 KB of RAM*
 
 1. **Digipeater type**
    - **Fill-in:** repeats only `WIDE1-1`.
-   - **Full:** repeats `WIDE1-1` and `WIDEn-N`, inserting its callsign into the path. Optionally cuts `WIDE4-4` to `WIDE7-7` paths (repeats them once and ends them), as recommended by N8DEU.
+   - **Full:** repeats `WIDE1-1` and `WIDEn-N`, inserting its callsign into the path. It can cut long paths (repeats them once and ends them), as recommended by N8DEU. Three profiles: **standard** `WIDE7-7` to `WIDE4-4`; **strict** (N8DEU), which adds `WIDE3-3` and `WIDE3-2`; and **none**. With `WIDE1-1` that is 6 or 8 calls, within UIDigiCall's maximum of 8; UIDGCFG32 silently ignores any extra.
 2. **Station:** callsign, map symbol (gallery with pictures), comment and optional PHG. The default symbol is `1#` for fill-in, `L#` for full with path trapping and `/#` for full without it.
 3. **Location:** on an OpenStreetMap map, by searching for an address, or with the device's location.
 4. **Beacons:** up to 3, all optional.
@@ -164,7 +183,7 @@ Every option has contextual help. **Expert mode** shows every parameter, with th
 
 | Parameter | Wizard | Original 1.9b3 | Reason |
 |---|---|---|---|
-| UIDigiCall | `WIDE1-1` (+ `WIDE7-7…WIDE4-4` on full with trapping) | `RELAY,WIDE,TRACE` | New-N; long path trapping per N8DEU |
+| UIDigiCall | `WIDE1-1` (+ `WIDE7-7…WIDE4-4`, and `WIDE3-3,WIDE3-2` in the strict profile) | `RELAY,WIDE,TRACE` | New-N; long path trapping per N8DEU |
 | UITraceCall / UITRACEOptions | full: `WIDE` / 2 | `TRACE` / 0 | Inserts the callsign and flags `WIDEn*` (N8DEU) |
 | UIFloodCall | `NOFLD` | `WIDE` | See "Empty fields" |
 | UITraceCall on fill-in | `NOTRC` | `TRACE` | See "Empty fields" |
@@ -175,11 +194,22 @@ Every option has contextual help. **Expert mode** shows every parameter, with th
 
 ### Empty fields: use UIGOLD.BIN
 
-If a field is left empty in the `.txt`, the tool keeps the value already in the `.BIN` (FAQ 1.2, N8DEU). A byte-by-byte comparison shows the original `UIDIGI.BIN` has `WIDE,WIDE` in Beacon2Path, `TRACE7-7` in Beacon3Path, `WIDE` in UIFloodCall and `TRACE` in UITraceCall. Therefore:
+What `UIDGCFG32.EXE` does with an empty key depends on the type (analysis of its code, [docs/UIDGCFG32.md](docs/UIDGCFG32.md), Spanish):
 
-- the wizard writes `NOFLD`/`NOTRC` (aliases that match no path) instead of leaving them empty. Otherwise a fill-in would repeat `WIDE2-2`;
-- unused beacon slots get interval 0 and a short status instead of empty text;
-- for beacons with an empty (direct) path, start from N8DEU's [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin): the same firmware with those two paths blanked (it differs from the original in only 20 bytes).
+| Type | Effect of the empty key |
+|---|---|
+| Number | 0 |
+| Path | Cleared |
+| Text | Cleared |
+| Digi alias | Copies the callsign |
+| UIFloodCall or UITraceCall | Keeps the `.BIN` value |
+
+A **missing** key always keeps the `.BIN` value. Therefore:
+
+- **Keys never written empty.** The wizard leaves out an empty alias, password, number or callsign and writes a comment instead, so the `.BIN` value is kept.
+- **UIFloodCall and UITraceCall.** It writes `NOFLD`/`NOTRC`, aliases that match no path, because they cannot be cleared. The original `UIDIGI.BIN` has `WIDE` and `TRACE`; otherwise a fill-in would repeat `WIDE2-2`.
+- **Unused beacon slots.** They get interval 0 and a short status.
+- **Beacons with an empty (direct) path.** Start from N8DEU's [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin). The original `UIDIGI.BIN` has `WIDE,WIDE` and `TRACE7-7` in paths 2 and 3, and clearing them with UIDGCFG32 leaves each entry's SSID byte. N8DEU observed that they do not end up blank. UIGOLD.BIN is the same firmware with those paths zeroed (it differs from the original in 20 bytes).
 
 ### How to burn the EPROM
 
@@ -207,9 +237,9 @@ The repeater object name is the frequency padded with spaces to 9 characters ([f
 
 ### Check your UIDIGI.BIN (preview)
 
-In step 5 you can pick your `UIDIGI.BIN` or `UIGOLD.BIN`. It is read only in the browser; size (32,039 bytes), the `UIDIGI19` signature at 0x03B and SHA-256 are checked (UIDIGI.BIN 1.9b3 and UIGOLD.BIN are recognized). It then lists the bytes the configuration would change, field by field, and guarantees nothing outside 0x043–0x4C4 is touched.
+In step 5 you can pick your `UIDIGI.BIN` or `UIGOLD.BIN`. It is read only in the browser; size (32,039 bytes), the `UIDIGI19` signature at 0x03B and SHA-256 are checked (UIDIGI.BIN 1.9b3 and UIGOLD.BIN are recognized). It then simulates what `UIDGCFG32.EXE` would do with the `.TXT` you download: it lists the bytes that change field by field and the program messages, and guarantees nothing outside 0x03B–0x4C4 is touched.
 
-The simulation follows the behavior of `UIDGCFG32.EXE` deduced from its code: an empty value keeps what the BIN already has (for example the `AA00AA` alias and the factory sysop password). **It has not been compared byte by byte with the real configurator output yet, so the BIN is not offered for download.** The offset map is in `firmware.js`.
+The simulation ([`uidgcfg.js`](uidgcfg.js)) follows UIDGCFG32's code according to its disassembly ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) and is deterministic. **It has not been compared byte by byte with the real program output yet, so the BIN is not offered for download.** For that comparison there is an 18-case matrix and a verification page ([docs/MATRIZ.md](docs/MATRIZ.md), [`tools/verify.html`](tools/verify.html)). Sources and their contradictions, by version, are in [docs/FUENTES.md](docs/FUENTES.md).
 
 ### Full profile check
 
@@ -220,7 +250,15 @@ Every Full profile value is checked against the original documentation, N8DEU, N
 - In the browser: open `tests/index.html` (e.g. https://nicolassolop.github.io/uidigi-config/tests/).
 - With Node 18 or later: `node --test tests/`.
 
-They cover ranges, importing the original `UIDIGI.TXT`, reading and simulating the BIN (`tests/fixtures/*-cfg.hex`: only the configuration area of UIDIGI.BIN and UIGOLD.BIN, no firmware code), lossless round trips, APRS formats and four reference scenarios (`tests/fixtures/*.TXT`). The scenarios were written by hand from the documentation; **they have not yet been compared with `UIDGCFG.EXE` output**.
+They cover:
+
+- ranges and importing the original `UIDIGI.TXT`;
+- reading the BIN and simulating UIDGCFG32 (`tests/fixtures/*-cfg.hex`: only the configuration area of UIDIGI.BIN and UIGOLD.BIN, no firmware code);
+- the 18 matrix cases, with predictions written by hand;
+- trapping profiles, lossless round trips and APRS formats;
+- six reference scenarios (`tests/fixtures/*.TXT`).
+
+**They have not yet been compared with real `UIDGCFG32.EXE` or `UIDGCFG.EXE` output.**
 
 ### Disclaimer
 
@@ -238,8 +276,11 @@ Values follow the documentation listed in References. Anything unverified (e.g. 
 | `i18n.js` | Textos ES/EN / ES/EN texts |
 | `style.css` | Estilos / Styles |
 | `img/` | Símbolos APRS / APRS symbols |
-| `firmware.js` | Verificación, lectura y simulación del BIN / BIN check, decoding and simulation |
-| `tests/` | Tests, escenarios y archivos de referencia / Tests, scenarios and reference files |
+| `firmware.js` | Verificación y lectura del BIN / BIN check and decoding |
+| `uidgcfg.js` | Simulación de UIDGCFG32 / UIDGCFG32 simulation |
+| `tests/` | Tests, escenarios, matriz y archivos de referencia / Tests, scenarios, matrix and reference files |
+| `tools/verify.html` | Comparación byte a byte con el programa real / Byte-by-byte check against the real program |
+| `docs/` | Análisis de UIDGCFG32, matriz y fuentes / UIDGCFG32 analysis, matrix and sources |
 | `CHANGELOG.md` | Cambios / Changes |
 
 ## Referencias / References

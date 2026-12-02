@@ -6,7 +6,7 @@
 <title>UIDIGI config</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <!-- Al publicar una versión nueva, cambiar ?v= en estos enlaces para que el navegador no use copias viejas. -->
-<link rel="stylesheet" href="style.css?v=1.2.1">
+<link rel="stylesheet" href="style.css?v=1.3.0">
 </head>
 <body>
 <header>
@@ -54,7 +54,12 @@
         </label>
       </div>
       <div class="q trap-wrap" id="trap-wrap">
-        <label class="check"><input type="checkbox" id="a-trap"> <span data-i18n="trap.label"></span></label>
+        <label for="a-trap" data-i18n="trap.label"></label>
+        <select id="a-trap">
+          <option value="standard" data-i18n="trap.standard"></option>
+          <option value="strict" data-i18n="trap.strict"></option>
+          <option value="none" data-i18n="trap.none"></option>
+        </select>
         <small data-i18n-html="trap.help"></small>
       </div>
     </section>
@@ -329,9 +334,10 @@
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="i18n.js?v=1.2.1"></script>
-<script src="app.js?v=1.2.1"></script>
-<script src="firmware.js?v=1.2.1"></script>
-<script src="ui.js?v=1.2.1"></script>
+<script src="i18n.js?v=1.3.0"></script>
+<script src="app.js?v=1.3.0"></script>
+<script src="firmware.js?v=1.3.0"></script>
+<script src="uidgcfg.js?v=1.3.0"></script>
+<script src="ui.js?v=1.3.0"></script>
 </body>
 </html>

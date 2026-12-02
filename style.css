@@ -139,3 +139,5 @@ details.burn { max-width: none; margin-top: 1.25rem; }
 .fwtable th, .fwtable td { border-bottom: 1px solid var(--line); padding: .25em .4em; text-align: left; vertical-align: top; }
 .fwtable td code { word-break: break-all; }
 .fwtable tr.kept td { background: rgba(255, 193, 7, .15); }
+.fwconsole { background: var(--line); padding: .5em .75em; font-size: .85em; overflow-x: auto; white-space: pre-wrap; }
+#a-trap { display: block; margin: .25rem 0 .4rem; max-width: 100%; }

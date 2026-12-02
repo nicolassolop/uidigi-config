@@ -1,18 +1,17 @@
 /*
- * Imagen UIDIGI 1.9 beta 3 (.BIN): verificación, lectura de la configuración y simulación
- * de UIDGCFG32 en memoria. NO genera archivos para grabar: todavía no se comparó byte a byte
- * con la salida real de UIDGCFG32 (ver INFORME / README).
+ * Imagen UIDIGI 1.9 beta 3 (.BIN): verificación y lectura de la configuración.
+ * La escritura (qué haría UIDGCFG32 con un .TXT) está en uidgcfg.js.
+ * NO genera archivos para grabar: el resultado todavía no se comparó byte a byte con la salida
+ * real de UIDGCFG32 (ver docs/UIDGCFG32.md).
  *
  * Mapa de la configuración: obtenido por análisis estático de UIDGCFG32.EXE (2005-06-20,
  * paquete WA8LMF) y comprobado decodificando UIDIGI.BIN (UIDG19B3.ZIP) y UIGOLD.BIN.
  * Cada clave se lee y se escribe en  dirección = 0x40B6A5 + offset del BIN.
- *
- * Comportamiento de UIDGCFG32 que se reproduce (análisis estático, sin ejecutar el programa):
- *  - clave ausente o con valor vacío: no toca los bytes del BIN (conserva lo que había);
  *  - indicativo: 6 caracteres en mayúsculas rellenos con espacios + byte SSID = 0x60 | ssid << 1;
  *  - alias del digi: 6 caracteres, sin SSID;
- *  - ruta/lista: pone en cero los 57 bytes y escribe hasta 8 indicativos de 7 bytes;
- *  - texto: copia hasta el NUL (strcpy), sin agregar CR; los bytes que siguen no se tocan;
+ *  - ruta/lista: 8 indicativos de 7 bytes + 1 byte; la lista termina en la primera entrada
+ *    cuyo primer byte es 0 (así la recorre UIDGCFG32, rutina 0x401BC0);
+ *  - texto: hasta el NUL;
  *  - TxDelay y FullDuplex: 1 byte; el resto de los números: 2 bytes little-endian.
  * Sin dependencias; corre en el navegador y en Node.
  */
@@ -86,7 +85,7 @@
 
   // ---- Lectura ----------------------------------------------------------------
   function decodeCall(b) {
-    if (b.every((x) => x === 0)) return "";
+    if (b[0] === 0) return "";
     const base = ascii(b.subarray(0, 6)).replace(/[\x00 ]+$/, "");
     if (b.length < 7) return base;
     const ssid = (b[6] >> 1) & 15;
@@ -101,7 +100,7 @@
       case "call": case "alias": return decodeCall(b);
       case "path": {
         const out = [];
-        for (let i = 0; i < 56; i += 7) { const c = decodeCall(b.subarray(i, i + 7)); if (c) out.push(c); }
+        for (let i = 0; i < 56 && b[i] !== 0; i += 7) out.push(decodeCall(b.subarray(i, i + 7)));
         return out.join(",");
       }
       case "text": {
@@ -118,7 +117,7 @@
     return v;
   }
 
-  // ---- Escritura (simulación de UIDGCFG32) ---------------------------------------
+  // Indicativo en el formato del .TXT (para mostrar y para las pruebas).
   function encodeCall(s, n) {
     const m = /^([A-Z0-9]{1,6})(?:-(\d{1,2}))?$/.exec(String(s).toUpperCase().trim());
     if (!m || Number(m[2] || 0) > 15) throw new Error("bad callsign: " + s);
@@ -129,51 +128,7 @@
     return out;
   }
 
-  function encodeField([, off, len, type], value, img) {
-    switch (type) {
-      case "u8": img[off] = Number(value) & 0xFF; return;
-      case "u16": { const n = Number(value) & 0xFFFF; img[off] = n & 0xFF; img[off + 1] = n >> 8; return; }
-      case "call": img.set(encodeCall(value, 7), off); return;
-      case "alias": img.set(encodeCall(value, 6), off); return;
-      case "path": {
-        img.fill(0, off, off + len);
-        String(value).split(",").map((s) => s.trim()).filter(Boolean).slice(0, 8)
-          .forEach((c, i) => img.set(encodeCall(c, 7), off + 7 * i));
-        return;
-      }
-      case "text": {
-        const s = String(value).slice(0, len - 1);
-        for (let i = 0; i < s.length; i++) img[off + i] = s.charCodeAt(i) & 0x7F;
-        img[off + s.length] = 0;
-        return;
-      }
-    }
-  }
-
-  // values: objeto de app.js (mismas claves). Devuelve la imagen nueva y el detalle por campo.
-  function apply(bytes, values) {
-    const c = check(bytes);
-    if (!c.ok) throw new Error("not a UIDIGI 1.9b3 image");
-    const img = new Uint8Array(bytes);
-    const fields = [];
-    for (const e of LAYOUT) {
-      const [key, off, len] = e;
-      const before = decodeField(bytes, e);
-      const raw = values[key];
-      const blank = raw === undefined || raw === null || String(raw).trim() === "";
-      if (!blank) encodeField(e, typeof raw === "string" ? raw.trim() : raw, img);
-      let changed = 0;
-      for (let i = off; i < off + len; i++) if (img[i] !== bytes[i]) changed++;
-      fields.push({ key, offset: off, length: len, before, after: decodeField(img, e), kept: blank, changed });
-    }
-    // Garantía: nada fuera de la zona de configuración.
-    for (let i = 0; i < img.length; i++) {
-      if ((i < CFG_START || i >= CFG_END) && img[i] !== bytes[i]) throw new Error("write outside config area at " + toHex(i, 4));
-    }
-    return { image: img, fields, changedBytes: fields.reduce((n, f) => n + f.changed, 0) };
-  }
-
-  const api = { SIZE, SIGNATURE, SIG_OFFSET, CFG_START, CFG_END, KNOWN, LAYOUT, check, sha256, decode, decodeCall, encodeCall, apply, toHex };
+  const api = { SIZE, SIGNATURE, SIG_OFFSET, CFG_START, CFG_END, KNOWN, LAYOUT, check, sha256, decode, decodeField, decodeCall, encodeCall, toHex };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.UIDIGI_FW = api;
 })(typeof window !== "undefined" ? window : this);

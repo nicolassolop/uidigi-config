@@ -96,7 +96,6 @@
   const FIELDS = GROUPS.flatMap((g) => g.fields);
   const FIELD_BY_KEY = Object.fromEntries(FIELDS.flatMap((f) => [f.key, ...(f.aliases || [])].map((k) => [k.toLowerCase(), f])));
   const field = (k) => FIELD_BY_KEY[k.toLowerCase()];
-  const KEY_NAMES = FIELDS.map((f) => f.key);
 
   function defaults() {
     const v = { _version: "1.9" };
@@ -111,7 +110,9 @@
       const s = String(raw).trim();
       return s === "" ? "" : Number(s);
     }
-    if (f.type === "text") return String(raw).replace(/[\r\n]+/g, " ");
+    // Texto: sin saltos de línea ni espacios en los extremos. UIDGCFG32 descarta los espacios
+    // iniciales y copia los finales; el .TXT generado no los lleva para que el resultado sea exacto.
+    if (f.type === "text") return String(raw).replace(/[\r\n]+/g, " ").trim();
     if (f.type === "calllist") {
       return String(raw).toUpperCase().split(",").map((s) => s.trim()).filter(Boolean).join(",");
     }
@@ -136,10 +137,9 @@
       case "text":
         if (v.length > f.max) return T("v.maxChars", { max: f.max, n: v.length });
         if (/[^\x20-\x7E]/.test(v)) return T("v.ascii");
-        // UIDGCFG32 corta el valor en "//" o "/*" (comentario) y busca las claves como subcadena en toda la línea.
-        if (/\/\/|\/\*/.test(v)) return T("v.comment");
-        { const k = KEY_NAMES.find((n) => v.toUpperCase().includes(n.toUpperCase()));
-          if (k) return T("v.keyInText", { key: k }); }
+        // UIDGCFG32 (0x401300) ignora la línea si tiene "*/" o si el primer "/" inicia "//", y con
+        // "/*" además descarta las líneas siguientes hasta un "*/". Ver docs/UIDGCFG32.md.
+        if (/\/\/|\/\*|\*\//.test(v)) return T("v.comment");
         return null;
       case "int":
       case "bool": {
@@ -165,6 +165,19 @@
   }
 
   // ---- Generación --------------------------------------------------------
+  // Qué hace UIDGCFG32 con una clave escrita SIN valor ("Clave ="), según el análisis de su código:
+  //   número          -> 0 (atoi de una cadena vacía)
+  //   indicativo      -> conserva los caracteres, pero el byte de SSID pierde los bits 0x60
+  //   DigipeaterAlias -> copia los 6 caracteres del indicativo del digi
+  //   ruta / lista    -> la vacía (ceros)
+  //   texto           -> lo vacía (primer byte en 0)
+  // Con la clave AUSENTE conserva siempre el valor del .BIN. Para que "vacío" signifique
+  // "conservar", esas claves no se escriben. Las rutas y los textos vacíos sí se escriben (vaciar es
+  // lo que se busca), salvo la contraseña: no se sabe qué hace el firmware con una contraseña vacía.
+  function keepWhenBlank(f) {
+    return f.type !== "calllist" && (f.type !== "text" || f.key === "SysopPassword");
+  }
+
   function generate(values, opts) {
     opts = opts || {};
     const eol = opts.eol || "\r\n"; // CRLF: el configurador es una herramienta DOS/Windows
@@ -178,8 +191,12 @@
       out.push("", `// ---- ${g.file} ----`);
       for (const f of fields) {
         const v = normalize(f, values[f.key]);
-        // Intervalo 0 = baliza deshabilitada. El comentario no repite el nombre de la clave
-        // (UIDGCFG32 busca las claves como subcadena en cualquier línea).
+        if (v === "" && keepWhenBlank(f)) {
+          // Clave omitida: UIDGCFG32 conserva el valor del .BIN. Escribirla vacía tendría otro efecto.
+          // El comentario empieza con "//" y no lleva "=", así que UIDGCFG32 nunca lo toma por la clave.
+          out.push(`// ${f.key}: not set, the value stored in the .BIN is kept`);
+          continue;
+        }
         const bi = /^Beacon([123])Interval$/.exec(f.key);
         if (bi && v === 0) out.push(`// Beacon ${bi[1]}: disabled (interval 0)`);
         out.push(`${f.key.padEnd(width)}= ${v}`.replace(/\s+$/, ""));
@@ -193,6 +210,7 @@
   function parse(text) {
     const values = defaults();
     const unknown = [];
+    const seen = new Set();
     const clean = text.replace(/\/\*[\s\S]*?\*\//g, "");
     for (const line of clean.split(/\r?\n/)) {
       const t = line.trim();
@@ -201,11 +219,14 @@
       if (i < 0) continue;
       const key = t.slice(0, i).trim();
       const f = field(key);
-      if (f) values[f.key] = normalize(f, t.slice(i + 1).trim());
+      if (f) { values[f.key] = normalize(f, t.slice(i + 1).trim()); seen.add(f.key); }
       else unknown.push(key);
     }
     if (/APNU18/i.test(values.BeaconDestination || "")) values._version = "1.8";
-    return { values, unknown };
+    // Claves que el archivo no trae: se completaron con la recomendación, pero UIDGCFG32 habría
+    // conservado el valor del .BIN.
+    const missing = FIELDS.filter((f) => !seen.has(f.key)).map((f) => f.key);
+    return { values, unknown, missing };
   }
 
   // ---- Posición APRS -----------------------------------------------------
@@ -249,13 +270,26 @@
   // Overlays de digipeater (symbols-new.txt): 1# fill-in WIDE1-1, L# WIDEn-N con límite de saltos, /# genérico.
   const TYPE_SYMBOL = { fillin: "1#", full: "/#", fullTrap: "L#" };
 
-  // Alias que no coinciden con ninguna ruta real. Se escriben en lugar de dejar el campo vacío porque
-  // UIDGCFG conserva el valor del .BIN si el campo está en blanco (FAQ 1.2, N8DEU), y el UIDIGI.BIN
-  // original trae UIFloodCall = WIDE y UITraceCall = TRACE.
+  // Alias que no coinciden con ninguna ruta real. No hay forma de vaciar UIFloodCall/UITraceCall desde
+  // el .TXT: UIDGCFG32 conserva los caracteres del .BIN si el valor está vacío o falta (0x4010D0), y el
+  // UIDIGI.BIN original trae UIFloodCall = WIDE y UITraceCall = TRACE.
   const NO_FLOOD = "NOFLD";
   const NO_TRACE = "NOTRC";
-  // Rutas largas que un digi full "atrapa" (las repite una sola vez y corta la ruta), como hace N8DEU.
-  const TRAP_CALLS = ["WIDE7-7", "WIDE6-6", "WIDE5-5", "WIDE4-4"];
+  // Rutas largas que un digi full "atrapa": coinciden exactamente con UIDigiCall, el digi pone su
+  // indicativo y la ruta termina ahí (N8DEU). Perfiles:
+  //   standard: WIDE7-7 a WIDE4-4
+  //   strict:   además WIDE3-3 y WIDE3-2, la lista de N8DEU para zonas con mucho tráfico
+  //   none:     sin trapping
+  // Con WIDE1-1 delante, el perfil más largo usa 7 de las 8 entradas de UIDigiCall (57 bytes: 8 x 7 + 1).
+  // Una lista propia se arma en modo experto (máximo 8).
+  const TRAP_PROFILES = {
+    standard: ["WIDE7-7", "WIDE6-6", "WIDE5-5", "WIDE4-4"],
+    strict: ["WIDE7-7", "WIDE6-6", "WIDE5-5", "WIDE4-4", "WIDE3-3", "WIDE3-2"],
+    none: [],
+  };
+  const TRAP_CALLS = TRAP_PROFILES.strict;
+  // Respuestas guardadas por versiones anteriores: trap = true / false.
+  const trapProfile = (a) => (a.trap === false ? "none" : TRAP_PROFILES[a.trap] ? a.trap : "standard");
 
   // ---- PHG: tablas de la especificación APRS -----------------------------
   // P = d² W, H = 10·2^d pies sobre el terreno promedio, G = d dB, D = d·45° (0 = omni)
@@ -324,13 +358,13 @@
         enabled: true, lat: "", lon: "", symbol: "", comment: "", phg: emptyPhg(),
         path: "WIDE2-1", interval: 1800,
       },
-      trap: true, // solo digi full: atrapar WIDE4-4 a WIDE7-7
+      trap: "standard", // solo digi full: standard | strict | none (ver TRAP_PROFILES)
       extras: [defaultExtra("none"), defaultExtra("none")],
     };
   }
 
   function typeSymbol(a) {
-    if (a.type === "full") return a.trap === false ? TYPE_SYMBOL.full : TYPE_SYMBOL.fullTrap;
+    if (a.type === "full") return trapProfile(a) === "none" ? TYPE_SYMBOL.full : TYPE_SYMBOL.fullTrap;
     return TYPE_SYMBOL.fillin;
   }
   function stationSymbol(a) { return a.station.symbol || typeSymbol(a); }
@@ -372,7 +406,7 @@
     v.BeaconDestination = "APNU3B"; // valor de UIDIGI 1.9 beta 3 según N8DEU
     // Esquema moderno WIDEn-N. Sin RELAY ni alias regionales (se pueden poner en modo experto).
     const full = a.type === "full";
-    v.UIDigiCall = ["WIDE1-1", ...(full && a.trap !== false ? TRAP_CALLS : [])].join(",");
+    v.UIDigiCall = ["WIDE1-1", ...(full ? TRAP_PROFILES[trapProfile(a)] : [])].join(",");
     v.UITraceCall = full ? "WIDE" : NO_TRACE;
     v.UIFloodCall = NO_FLOOD;
     v.UITRACEOptions = 2;
@@ -388,8 +422,8 @@
       const i = idx + 1;
       v[`Beacon${i}Offset`] = 0;
       if (!b) {
-        // Baliza sin usar: intervalo 0. El texto no se deja vacío porque UIDGCFG conservaría el texto
-        // del .BIN original (una posición 0,0). Un estado corto es inofensivo si el firmware lo enviara.
+        // Baliza sin usar: intervalo 0. Se escribe un estado corto en lugar de un texto vacío: si el
+        // firmware la enviara igual, sale un estado inofensivo y no un paquete sin datos.
         v[`Beacon${i}Interval`] = 0; v[`Beacon${i}Path`] = "";
         v[`Beacon${i}Text`] = (">UIDIGI " + call).trim();
         return;
@@ -403,14 +437,16 @@
     return v;
   }
 
-  // Slots 2 y 3 con ruta vacía: con el UIDIGI.BIN original quedarían con WIDE,WIDE y TRACE7-7.
+  // Slots 2 y 3 con ruta vacía. En el UIDIGI.BIN original esas rutas traen WIDE,WIDE y TRACE7-7;
+  // UIDGCFG32 las vacía dejando los bytes de SSID (docs/UIDGCFG32.md) y N8DEU observó que no quedan
+  // en blanco. Con UIGOLD.BIN no hay duda.
   function blankPathSlots(v) {
     return [2, 3].filter((i) => normalize(field(`Beacon${i}Path`), v[`Beacon${i}Path`]) === "");
   }
 
   const api = { GROUPS, FIELDS, field, defaults, normalize, validateField, validate, generate, parse,
     aprsLatLon, aprsPosition, SYMBOLS, TYPE_SYMBOL, PHG, CTCSS, DCS, phgCode, emptyPhg, repeaterName, repeaterComment,
-    defaultExtra, defaultAnswers, typeSymbol, stationSymbol, NO_FLOOD, NO_TRACE, TRAP_CALLS, blankPathSlots, stationText, extraText, buildConfig, setTranslator };
+    defaultExtra, defaultAnswers, typeSymbol, stationSymbol, NO_FLOOD, NO_TRACE, TRAP_CALLS, TRAP_PROFILES, trapProfile, keepWhenBlank, blankPathSlots, stationText, extraText, buildConfig, setTranslator };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.UIDIGI = api;
 })(typeof window !== "undefined" ? window : this);

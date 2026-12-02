@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/). / Format based on Keep a Changelog.
 
+## [1.3.0] - 2026-12-02
+
+Ingeniería inversa completa de `UIDGCFG32.EXE` (desensamblado, sin ejecutarlo) y simulación fiel en JavaScript. Detalle en `docs/UIDGCFG32.md`, `docs/MATRIZ.md` y `docs/FUENTES.md`.
+Full reverse engineering of `UIDGCFG32.EXE` (disassembled, not run) and a faithful JavaScript simulation. Details in `docs/UIDGCFG32.md`, `docs/MATRIZ.md` and `docs/FUENTES.md`.
+
+### Corregido / Fixed
+- **`DigipeaterAlias =` vacío hacía que UIDGCFG32 copiara el indicativo como alias, y `SysopPassword =` vacío dejaba la contraseña vacía.** Ahora esas claves, y los números e indicativos vacíos, no se escriben (queda un comentario) y se conserva el valor del BIN. Los archivos generados con 1.2.1 conviene volver a descargarlos. / An empty alias line made UIDGCFG32 copy the callsign and an empty password line cleared the password; such keys are now left out so the BIN value is kept. Re-download files made with 1.2.1.
+- Textos: también se rechaza `*/`, que hace ignorar la línea; se quitan los espacios de los extremos; los nombres de parámetros ya no están prohibidos (UIDGCFG32 compara el principio de la línea, no busca en toda la línea). / Texts: `*/` rejected, edges trimmed, parameter names allowed.
+- Lectura de rutas del BIN: termina en la primera entrada cuyo primer byte es 0, como UIDGCFG32. / Path decoding stops at the first entry whose first byte is 0.
+- Ayudas y aviso de UIGOLD.BIN con la causa correcta (bytes de SSID que quedan) y la contraseña real del BIN de fábrica. / Help and UIGOLD warning corrected.
+
+### Agregado / Added
+- `uidgcfg.js`: simulación de UIDGCFG32 a partir del texto del `.TXT` (modo texto, `fgets` de 256, comentarios, coincidencia por prefijo con su error de un carácter, `atoi`, truncado a 8/16 bits, SSID, rutas, mensajes y códigos de salida). Determinista. / UIDGCFG32 simulation from the `.TXT` text; deterministic.
+- La vista previa del BIN usa esa simulación sobre el `.TXT` exacto que se descarga y muestra los mensajes del programa. / BIN preview uses it and shows program messages.
+- Perfiles de trapping: estándar (WIDE7-7 a WIDE4-4), estricto N8DEU (+ WIDE3-3, WIDE3-2) y sin trapping; escenario `full-strict-trap`. / Trapping profiles.
+- Matriz de 18 casos (`tests/matrix/`), `RUN32.BAT`, `RUNDOS.BAT` y `tools/verify.html` para comparar byte a byte la salida real con la simulación. / 18-case matrix, batch runners and byte-by-byte verification page.
+- Al importar, aviso de claves ausentes en el archivo. / Import lists missing keys.
+
+### Pendiente / Pending
+- Ejecutar la matriz con UIDGCFG32 y con el UIDGCFG de DOS. La descarga del BIN sigue deshabilitada. / Run the matrix with the real tools; BIN download stays disabled.
+
 ## [1.2.1] - 2026-12-02
 
 Verificación del perfil Full contra CHANGES.TXT, N8DEU, N5IN, symbols-new y freqspec. Detalle en `docs/VERIFICACION-FULL-DIGI.md`.
