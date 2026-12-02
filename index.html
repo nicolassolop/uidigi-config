@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UIDIGI config</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="topline">
+    <h1 data-i18n="title"></h1>
+    <label class="lang"><span data-i18n="lang.label"></span>
+      <select id="lang">
+        <option value="es">Español</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </div>
+  <p data-i18n-html="intro"></p>
+</header>
+
+<nav class="steps" id="steps">
+  <button type="button" data-go="1"><span>1</span> <i data-i18n="step.1"></i></button>
+  <button type="button" data-go="2"><span>2</span> <i data-i18n="step.2"></i></button>
+  <button type="button" data-go="3"><span>3</span> <i data-i18n="step.3"></i></button>
+  <button type="button" data-go="4"><span>4</span> <i data-i18n="step.4"></i></button>
+  <button type="button" data-go="5"><span>5</span> <i data-i18n="step.5"></i></button>
+</nav>
+
+<main>
+  <div id="wizard">
+
+    <!-- PASO 1: tipo -->
+    <section class="step" data-step="1">
+      <h2 data-i18n="s1.title"></h2>
+      <p class="hint" data-i18n-html="s1.help"></p>
+      <div class="cards">
+        <label class="card">
+          <input type="radio" name="type" value="fillin">
+          <strong data-i18n="type.fillin"></strong>
+          <span data-i18n-html="type.fillin.desc"></span>
+        </label>
+        <label class="card">
+          <input type="radio" name="type" value="full">
+          <strong data-i18n="type.full"></strong>
+          <span data-i18n-html="type.full.desc"></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- PASO 2: estación -->
+    <section class="step" data-step="2">
+      <h2 data-i18n="s2.title"></h2>
+      <div class="q">
+        <label for="a-call" data-i18n="call.label"></label>
+        <input id="a-call" placeholder="LU1ABC-1" spellcheck="false">
+        <small data-i18n="call.help"></small>
+        <span class="err" data-err="call"></span>
+      </div>
+      <div class="q wide">
+        <label data-i18n="sym.label"></label>
+        <small data-i18n="sym.help.station"></small>
+        <div id="station-symbols"></div>
+      </div>
+      <div class="q">
+        <label for="a-comment" data-i18n="comment.label"></label>
+        <input id="a-comment" data-i18n-ph="comment.ph">
+        <small data-i18n="comment.help"></small>
+        <small id="comment-room" class="counter"></small>
+        <span class="err" data-err="comment"></span>
+      </div>
+      <div class="q wide" id="station-phg"></div>
+    </section>
+
+    <!-- PASO 3: ubicación -->
+    <section class="step" data-step="3">
+      <h2 data-i18n="s3.title"></h2>
+      <p class="hint" data-i18n="s3.help"></p>
+      <div id="station-loc"></div>
+      <span class="err" data-err="pos"></span>
+    </section>
+
+    <!-- PASO 4: balizas -->
+    <section class="step" data-step="4">
+      <h2 data-i18n="s4.title"></h2>
+      <p class="hint" data-i18n="s4.help"></p>
+
+      <fieldset class="beacon" id="station-beacon">
+        <legend data-i18n="st.legend"></legend>
+        <label class="check"><input type="checkbox" id="st-enabled"> <span data-i18n="st.enabled"></span></label>
+        <small data-i18n="st.help"></small>
+        <div class="st-body">
+          <div class="route"></div>
+          <small data-i18n="beacon.result"></small>
+          <code class="beacon-out"></code>
+          <span class="err" data-err="st"></span>
+        </div>
+      </fieldset>
+
+      <div id="extras"></div>
+      <p class="hint" data-i18n-html="s4.paths"></p>
+    </section>
+
+    <!-- PASO 5: revisar y descargar -->
+    <section class="step" data-step="5">
+      <h2 data-i18n="s5.title"></h2>
+      <p class="hint" data-i18n="s5.help"></p>
+      <ul id="summary" class="summary"></ul>
+      <p id="status" class="msg"></p>
+      <div class="actions">
+        <label><span data-i18n="filename"></span> <input id="filename" value="UIDIGI.TXT"></label>
+        <button type="button" id="download" class="primary" data-i18n="download"></button>
+        <button type="button" id="copy" data-i18n="copy"></button>
+      </div>
+
+      <details id="expert">
+        <summary data-i18n="expert.summary"></summary>
+        <p class="hint"><span data-i18n="expert.help"></span></p>
+        <p class="toolbar">
+          <button type="button" id="clear-overrides" data-i18n="expert.clear"></button>
+          <label class="btn"><span data-i18n="expert.import"></span>
+            <input type="file" id="import" accept=".txt,.cfg,.src,text/plain" hidden>
+          </label>
+        </p>
+        <p id="import-msg" class="msg" hidden></p>
+        <form id="form" novalidate autocomplete="off"></form>
+      </details>
+    </section>
+
+    <div class="nav-buttons">
+      <button type="button" id="prev" data-i18n="nav.prev"></button>
+      <button type="button" id="next" class="primary" data-i18n="nav.next"></button>
+    </div>
+  </div>
+
+  <aside>
+    <h2 data-i18n="preview.title"></h2>
+    <pre id="preview"></pre>
+  </aside>
+</main>
+
+<!-- Selector de ubicación (mapa) -->
+<template id="loc-tpl">
+  <div class="loc">
+    <div class="map-tools">
+      <form class="geo-search">
+        <input class="geo-q" data-i18n-ph="geo.ph">
+        <button type="submit" data-i18n="geo.search"></button>
+      </form>
+      <button type="button" class="geo-me" data-i18n="geo.me"></button>
+    </div>
+    <div class="geo-results"></div>
+    <div class="map"></div>
+    <p class="msg map-msg" hidden></p>
+    <div class="grid">
+      <label><span data-i18n="lat"></span> <input class="lat" type="number" step="0.000001" placeholder="-34.6037"></label>
+      <label><span data-i18n="lon"></span> <input class="lon" type="number" step="0.000001" placeholder="-58.3816"></label>
+    </div>
+    <small data-i18n="latlon.help"></small>
+  </div>
+</template>
+
+<!-- PHG con desplegables -->
+<template id="phg-tpl">
+  <div class="phg">
+    <label class="phg-title" data-i18n="phg.summary"></label>
+    <small data-i18n="phg.help"></small>
+    <div class="grid">
+      <label><span data-i18n="phg.p"></span><select data-phg="p"></select><small data-i18n="phg.p.help"></small></label>
+      <label><span data-i18n="phg.h"></span><select data-phg="h"></select><small data-i18n="phg.h.help"></small></label>
+      <label><span data-i18n="phg.g"></span><select data-phg="g"></select><small data-i18n="phg.g.help"></small></label>
+      <label><span data-i18n="phg.dir"></span><select data-phg="dir"></select><small data-i18n="phg.dir.help"></small></label>
+    </div>
+    <strong class="phg-out counter"></strong>
+  </div>
+</template>
+
+<!-- Ruta e intervalo -->
+<template id="route-tpl">
+  <div class="grid">
+    <label><span data-i18n="beacon.path"></span>
+      <select data-r="path" data-ctx="path.help.">
+        <option value="" data-i18n="path."></option>
+        <option value="WIDE1-1">WIDE1-1</option>
+        <option value="WIDE2-1">WIDE2-1</option>
+        <option value="WIDE2-2">WIDE2-2</option>
+      </select>
+      <small class="ctx"></small>
+    </label>
+    <label><span data-i18n="beacon.interval"></span>
+      <select data-r="interval" data-ctx="int.help.">
+        <option value="600" data-i18n="int.600"></option>
+        <option value="900" data-i18n="int.900"></option>
+        <option value="1200" data-i18n="int.1200"></option>
+        <option value="1800" data-i18n="int.1800"></option>
+        <option value="3600" data-i18n="int.3600"></option>
+      </select>
+      <small class="ctx"></small>
+    </label>
+  </div>
+  <p class="warn"></p>
+</template>
+
+<!-- Baliza adicional -->
+<template id="extra-tpl">
+  <fieldset class="beacon extra">
+    <legend></legend>
+    <label class="kind"><span data-i18n="x.kind"></span>
+      <select data-x="kind" data-ctx="x.kind.help.">
+        <option value="none" data-i18n="x.kind.none"></option>
+        <option value="repeater" data-i18n="x.kind.repeater"></option>
+        <option value="object" data-i18n="x.kind.object"></option>
+        <option value="status" data-i18n="x.kind.status"></option>
+      </select>
+      <small class="ctx"></small>
+    </label>
+
+    <div class="x-body">
+      <!-- Repetidora -->
+      <div class="x-repeater">
+        <div class="grid">
+          <label><span data-i18n="rp.freq"></span><input data-x="freq" type="number" step="0.005" min="100" max="999.995" placeholder="146.940"><small data-i18n="rp.freq.help"></small></label>
+          <label><span data-i18n="rp.suffix"></span><input data-x="suffix" maxlength="2" spellcheck="false"><small data-i18n="rp.suffix.help"></small></label>
+          <label><span data-i18n="rp.tone"></span>
+            <select data-x="toneType" data-ctx="rp.tone.help.">
+              <option value="" data-i18n="rp.tone."></option>
+              <option value="T" data-i18n="rp.tone.T"></option>
+              <option value="C" data-i18n="rp.tone.C"></option>
+              <option value="D" data-i18n="rp.tone.D"></option>
+              <option value="off" data-i18n="rp.tone.off"></option>
+            </select>
+            <small class="ctx"></small>
+          </label>
+          <label class="x-toneval"><span data-i18n="rp.toneval"></span><input data-x="toneVal" spellcheck="false"><small class="toneval-help"></small></label>
+          <label><span data-i18n="rp.offset"></span>
+            <select data-x="offsetSel" data-ctx="rp.offset.help.">
+              <option value="" data-i18n="rp.offset."></option>
+              <option value="-600">−600 kHz</option>
+              <option value="600">+600 kHz</option>
+              <option value="-5000">−5 MHz</option>
+              <option value="5000">+5 MHz</option>
+              <option value="0" data-i18n="rp.offset.0"></option>
+              <option value="custom" data-i18n="rp.offset.custom"></option>
+            </select>
+            <small class="ctx"></small>
+          </label>
+          <label class="x-offset-custom"><span data-i18n="rp.offset.khz"></span><input data-x="offset" type="number" step="10" placeholder="-1600"></label>
+          <label><span data-i18n="rp.range"></span>
+            <span class="inline"><input data-x="range" type="number" min="1" max="99" placeholder="40">
+            <select data-x="rangeUnit"><option value="k">km</option><option value="m" data-i18n="rp.miles"></option></select></span>
+            <small data-i18n="rp.range.help"></small>
+          </label>
+          <label class="check narrow"><input type="checkbox" data-x="narrow"> <span data-i18n="rp.narrow"></span></label>
+        </div>
+      </div>
+
+      <!-- Objeto genérico -->
+      <div class="x-object">
+        <div class="q">
+          <label data-i18n="ob.name"></label>
+          <input data-x="name" maxlength="9" spellcheck="false">
+          <small data-i18n="ob.name.help"></small>
+        </div>
+        <label data-i18n="sym.label"></label>
+        <small data-i18n="sym.help.object"></small>
+        <div class="x-symbols"></div>
+        <div class="x-phg"></div>
+      </div>
+
+      <!-- Comentario (repetidora y objeto) -->
+      <div class="q x-comment">
+        <label data-i18n="x.comment"></label>
+        <input data-x="comment">
+        <small class="x-comment-help"></small>
+      </div>
+
+      <!-- Estado -->
+      <div class="q x-status">
+        <label data-i18n="status.label"></label>
+        <input data-x="status" maxlength="69" data-i18n-ph="status.ph">
+        <small data-i18n="status.help"></small>
+      </div>
+
+      <!-- Ubicación propia -->
+      <div class="x-loc">
+        <label class="check"><input type="checkbox" data-x="sameLoc"> <span data-i18n="x.sameLoc"></span></label>
+        <small data-i18n="x.sameLoc.help"></small>
+        <div class="x-loc-picker"></div>
+      </div>
+
+      <div class="route"></div>
+      <small data-i18n="beacon.result"></small>
+      <code class="beacon-out"></code>
+      <span class="err"></span>
+    </div>
+  </fieldset>
+</template>
+
+<footer>
+  <p data-i18n="footer"></p>
+  <p data-i18n-html="footer.symbols"></p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+/*
+ * Generador de archivo de configuración UIDIGI (APRS, TNC-2)
+ * Lógica pura: parámetros, validación, generación, importación y asistente.
+ * Sin dependencias. Los textos visibles se traducen con setTranslator().
+ */
+(function (root) {
+  "use strict";
+
+  // Traductor de mensajes (lo reemplaza i18n.js). Por defecto devuelve la clave.
+  let T = (key, p) => key + (p ? " " + JSON.stringify(p) : "");
+  function setTranslator(fn) { T = fn; }
+
+  // ---- Expresiones de validación ---------------------------------------
+  // Indicativo AX.25: 1-6 letras/números, SSID opcional 0-15.
+  const CALL_RE = /^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$/;
+  // Alias UIFLOOD / UITRACE: 1-5 letras/números sin SSID (el firmware agrega n-N).
+  const ALIAS_RE = /^[A-Z0-9]{1,5}$/;
+
+  // ---- Definición de parámetros ------------------------------------------
+  // type: call | calllist | alias | text | int | bool | select
+  // since: "1.9" => solo se escribe si la versión es 1.9
+  // file: título del grupo en el archivo generado (ASCII, en inglés)
+  const GROUPS = [
+    { id: "ident", file: "Identification", fields: [
+      { key: "DigipeaterCallsign", type: "call", required: true, def: "" },
+      { key: "DigipeaterAlias", type: "call", def: "" },
+      { key: "BeaconDestination", type: "call", def: "APNU19" },
+      { key: "AuxDestination", type: "call", def: "AUX" },
+    ] },
+    { id: "paths", file: "Paths", fields: [
+      { key: "Beacon1Path", type: "calllist", max: 8, def: "" },
+      { key: "Beacon2Path", type: "calllist", max: 8, def: "" },
+      { key: "Beacon3Path", type: "calllist", max: 8, def: "" },
+      { key: "AuxPath", type: "calllist", max: 8, def: "" },
+      { key: "NorthPath", type: "calllist", max: 8, def: "" },
+      { key: "SouthPath", type: "calllist", max: 8, def: "" },
+      { key: "EastPath", type: "calllist", max: 8, def: "" },
+      { key: "WestPath", type: "calllist", max: 8, def: "" },
+    ] },
+    { id: "digi", file: "Digipeating", fields: [
+      { key: "UIDigiCall", type: "calllist", max: 8, def: "WIDE1-1" },
+      { key: "UIFloodCall", type: "alias", def: "" },
+      { key: "UITraceCall", type: "alias", def: "" },
+      { key: "UIFLOODOptions", type: "int", min: 0, max: 15, def: 6 },
+      { key: "UITRACEOptions", type: "int", min: 0, max: 7, def: 2 },
+      { key: "UIDIGICallSubstitution", type: "bool", def: 1 },
+      { key: "BudList", type: "calllist", max: 8, def: "", wildcard: true },
+      { key: "PreemptCalls", type: "calllist", max: 8, def: "" },
+      { key: "PreemptAdd", type: "call", def: "" },
+      { key: "PreemptedDigipeat", type: "bool", def: 0 },
+      { key: "DuplicateSuppression", type: "int", min: 0, max: 255, def: 30 },
+      { key: "LoopSuppression", type: "int", min: 0, max: 3, def: 3 },
+      { key: "HandleUISSID", type: "bool", def: 0 },
+      { key: "ReplyToQuery", type: "bool", def: 1 },
+      { key: "UIPID", type: "select", options: [240, 0], def: 240 },
+    ] },
+    { id: "radio", file: "Radio / AX.25", fields: [
+      { key: "TxDelay", type: "int", min: 0, max: 255, def: 30 },
+      { key: "FullDuplex", type: "bool", def: 0 },
+      { key: "PPersistance", type: "int", min: 0, max: 255, def: 255 },
+      { key: "SlotTime", type: "int", min: 0, max: 255, def: 1 },
+      { key: "Frack", type: "int", min: 1, max: 15, def: 5 },
+      { key: "Maxframe", type: "int", min: 1, max: 7, def: 4 },
+      { key: "Retry", type: "int", min: 0, max: 15, def: 10 },
+      { key: "RespTime", type: "int", min: 0, max: 255, def: 100 },
+      { key: "LinkCheck", type: "int", min: 0, max: 65535, def: 18000 },
+    ] },
+    { id: "beacons", file: "Beacons", fields: [
+      { key: "Beacon1Interval", type: "int", min: 0, max: 65535, def: 600 },
+      { key: "Beacon2Interval", type: "int", min: 0, max: 65535, def: 1790 },
+      { key: "Beacon3Interval", type: "int", min: 0, max: 65535, def: 0 },
+      { key: "Beacon1Offset", type: "int", min: 0, max: 65535, def: 0 },
+      { key: "Beacon2Offset", type: "int", min: 0, max: 65535, def: 0 },
+      { key: "Beacon3Offset", type: "int", min: 0, max: 65535, def: 0 },
+      { key: "AuxRate", type: "int", min: 0, max: 65535, def: 0 },
+      { key: "Beacon1Text", type: "text", max: 70, def: "" },
+      { key: "Beacon2Text", type: "text", max: 70, def: "" },
+      { key: "Beacon3Text", type: "text", max: 70, def: "" },
+      { key: "InfoText", type: "text", max: 80, def: "" },
+    ] },
+    { id: "system", file: "System", fields: [
+      { key: "SysopPassword", type: "text", max: 80, def: "", secret: true },
+      { key: "UIMessage", type: "bool", def: 0, since: "1.9" },
+      { key: "UIOnly", type: "bool", def: 0, since: "1.9" },
+    ] },
+  ];
+
+  const FIELDS = GROUPS.flatMap((g) => g.fields);
+  const FIELD_BY_KEY = Object.fromEntries(FIELDS.map((f) => [f.key.toLowerCase(), f]));
+  const field = (k) => FIELD_BY_KEY[k.toLowerCase()];
+
+  function defaults() {
+    const v = { _version: "1.9" };
+    for (const f of FIELDS) v[f.key] = f.def;
+    return v;
+  }
+
+  // ---- Normalización -----------------------------------------------------
+  function normalize(f, raw) {
+    if (raw === undefined || raw === null) raw = "";
+    if (f.type === "int" || f.type === "bool" || f.type === "select") {
+      const s = String(raw).trim();
+      return s === "" ? "" : Number(s);
+    }
+    if (f.type === "text") return String(raw).replace(/[\r\n]+/g, " ");
+    if (f.type === "calllist") {
+      return String(raw).toUpperCase().split(",").map((s) => s.trim()).filter(Boolean).join(",");
+    }
+    return String(raw).toUpperCase().trim();
+  }
+
+  // ---- Validación (devuelve mensaje traducido o null) --------------------
+  function validateField(f, value) {
+    const v = normalize(f, value);
+    if (v === "") return f.required ? T("v.required") : null;
+    switch (f.type) {
+      case "call": return CALL_RE.test(v) ? null : T("v.badCall");
+      case "alias": return ALIAS_RE.test(v) ? null : T("v.badAlias");
+      case "calllist": {
+        const items = v.split(",");
+        if (items.length > f.max) return T("v.maxItems", { max: f.max, n: items.length });
+        const re = f.wildcard ? /^[A-Z0-9*]{1,6}(-([0-9]|1[0-5]))?$/ : CALL_RE;
+        const bad = items.filter((c) => !re.test(c));
+        return bad.length ? T("v.badItems", { list: bad.join(", ") }) : null;
+      }
+      case "text":
+        if (v.length > f.max) return T("v.maxChars", { max: f.max, n: v.length });
+        if (/[^\x20-\x7E]/.test(v)) return T("v.ascii");
+        return null;
+      case "int":
+      case "bool": {
+        const min = f.type === "bool" ? 0 : f.min;
+        const max = f.type === "bool" ? 1 : f.max;
+        if (!Number.isInteger(v)) return T("v.integer");
+        return v < min || v > max ? T("v.range", { min, max }) : null;
+      }
+      case "select":
+        return f.options.includes(v) ? null : T("v.options", { list: f.options.join(", ") });
+    }
+    return null;
+  }
+
+  function validate(values) {
+    const errors = {};
+    for (const f of FIELDS) {
+      if (f.since && f.since !== values._version) continue;
+      const e = validateField(f, values[f.key]);
+      if (e) errors[f.key] = e;
+    }
+    return errors;
+  }
+
+  // ---- Generación --------------------------------------------------------
+  function generate(values, opts) {
+    opts = opts || {};
+    const eol = opts.eol || "\r\n"; // CRLF: el configurador es una herramienta DOS/Windows
+    const version = values._version || "1.9";
+    const width = Math.max(...FIELDS.map((f) => f.key.length)) + 1;
+    const out = ["/*", " * UIDIGI Configuration source file", ` * UIDIGI ${version} - generated with uidigi-config`];
+    if (opts.date) out.push(` * Date: ${opts.date}`);
+    out.push(" */");
+    for (const g of GROUPS) {
+      const fields = g.fields.filter((f) => !f.since || f.since === version);
+      out.push("", `// ---- ${g.file} ----`);
+      for (const f of fields) {
+        const v = normalize(f, values[f.key]);
+        out.push(`${f.key.padEnd(width)}= ${v}`.replace(/\s+$/, ""));
+      }
+    }
+    out.push("");
+    return out.join(eol);
+  }
+
+  // ---- Importación de un archivo existente -------------------------------
+  function parse(text) {
+    const values = defaults();
+    const unknown = [];
+    const clean = text.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const line of clean.split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || t.startsWith("//")) continue;
+      const i = t.indexOf("=");
+      if (i < 0) continue;
+      const key = t.slice(0, i).trim();
+      const f = field(key);
+      if (f) values[f.key] = normalize(f, t.slice(i + 1).trim());
+      else unknown.push(key);
+    }
+    if (/APNU18/i.test(values.BeaconDestination || "")) values._version = "1.8";
+    return { values, unknown };
+  }
+
+  // ---- Posición APRS -----------------------------------------------------
+  // DDMM.mmN<tabla>DDDMM.mmW<símbolo>
+  function aprsLatLon(lat, lon, table, symbol) {
+    lat = Number(lat); lon = Number(lon);
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90) throw new Error(T("v.badLat"));
+    if (!Number.isFinite(lon) || lon < -180 || lon > 180) throw new Error(T("v.badLon"));
+    const fmt = (deg, dw) => {
+      const a = Math.abs(deg);
+      let d = Math.floor(a);
+      let m = Math.round((a - d) * 60 * 100) / 100;
+      if (m >= 60) { d += 1; m = 0; }
+      return String(d).padStart(dw, "0") + m.toFixed(2).padStart(5, "0");
+    };
+    const la = fmt(lat, 2) + (lat >= 0 ? "N" : "S");
+    const lo = fmt(lon, 3) + (lon >= 0 ? "E" : "W");
+    return `${la}${table || "/"}${lo}${symbol || "#"}`;
+  }
+  // Reporte de posición fija sin hora: !DDMM.mmN<tabla>DDDMM.mmW<símbolo><comentario>
+  function aprsPosition(lat, lon, table, symbol, comment) {
+    return "!" + aprsLatLon(lat, lon, table, symbol) + (comment || "");
+  }
+
+
+  // ---- Símbolos APRS más usados -----------------------------------------
+  // Código de 2 caracteres: tabla u overlay + símbolo. Ver aprs.org/symbols/symbols-new.txt
+  const SYMBOLS = [
+    { code: "/#", use: ["station", "object"] }, // digipeater genérico
+    { code: "1#", use: ["station", "object"] }, // digi fill-in WIDE1-1
+    { code: "L#", use: ["station", "object"] }, // digi WIDEn-N con límite de saltos
+    { code: "I#", use: ["station", "object"] }, // digi con IGate
+    { code: "E#", use: ["station", "object"] }, // digi con energía de emergencia
+    { code: "/r", use: ["repeater", "object"] }, // repetidora (torre)
+    { code: "I&", use: ["station", "object"] }, // IGate
+    { code: "R&", use: ["station", "object"] }, // IGate solo recepción
+    { code: "T&", use: ["station", "object"] }, // IGate TX a 1 salto
+    { code: "/&", use: ["object"] },            // gateway HF
+    { code: "/-", use: ["station", "object"] }, // casa
+  ];
+  const TYPE_SYMBOL = { fillin: "1#", full: "/#" };
+
+  // ---- PHG: tablas de la especificación APRS -----------------------------
+  // P = d² W, H = 10·2^d pies sobre el terreno promedio, G = d dB, D = d·45° (0 = omni)
+  const PHG = {
+    p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => ({ d, w: d * d })),
+    h: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => ({ d, ft: 10 * 2 ** d, m: Math.round(10 * 2 ** d * 0.3048) })),
+    g: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => ({ d })),
+    dir: [0, 1, 2, 3, 4, 5, 6, 7, 8].map((d) => ({ d, deg: d * 45 })),
+  };
+  function phgCode(phg) {
+    if (!phg || phg.p === "" || phg.h === "" || phg.g === "" || phg.p == null || phg.h == null || phg.g == null) return "";
+    return `PHG${phg.p}${phg.h}${phg.g}${phg.dir === "" || phg.dir == null ? 0 : phg.dir}`;
+  }
+  const emptyPhg = () => ({ p: "", h: "", g: "", dir: "" });
+
+  // ---- Objeto de repetidora (aprs.org/info/freqspec.txt) -----------------
+  // ;FFF.FFFxy*111111zDDMM.mmN/DDDMM.mmWrT088 -060 R40k comentario
+  function repeaterName(e) {
+    const f = Number(e.freq);
+    if (!(f >= 100 && f < 1000)) return "";
+    return f.toFixed(3) + String(e.suffix || "").toUpperCase().padEnd(2, " ").slice(0, 2);
+  }
+  function repeaterComment(e) {
+    const parts = [];
+    if (e.toneType === "off") parts.push(e.narrow ? "toff" : "Toff");
+    else if (e.toneType) {
+      const v = e.toneType === "D" ? String(e.toneVal).padStart(3, "0") : String(Math.floor(Number(e.toneVal))).padStart(3, "0");
+      parts.push((e.narrow ? e.toneType.toLowerCase() : e.toneType) + v);
+    }
+    if (e.offset !== "" && e.offset != null) {
+      const o = Number(e.offset);
+      parts.push((o < 0 ? "-" : "+") + String(Math.round(Math.abs(o) / 10)).padStart(3, "0"));
+    }
+    if (e.range !== "" && e.range != null) parts.push(`R${String(Math.round(Number(e.range))).padStart(2, "0")}${e.rangeUnit || "k"}`);
+    if (e.comment) parts.push(e.comment);
+    return parts.join(" ");
+  }
+
+  // ---- Respuestas del asistente -------------------------------------------
+  function defaultExtra(kind) {
+    return {
+      kind: kind || "none",          // none | repeater | object | status
+      path: "", interval: 600,       // freqspec: objeto de repetidora DIRECTO cada 10 min
+      sameLoc: true, lat: "", lon: "",
+      symbol: kind === "repeater" ? "/r" : "/#",
+      name: "", comment: "", phg: emptyPhg(), status: "",
+      freq: "", suffix: "-R", toneType: "T", toneVal: "", narrow: false, offsetSel: "", offset: "", range: "", rangeUnit: "k",
+    };
+  }
+  function defaultAnswers() {
+    return {
+      type: "fillin",
+      call: "",
+      station: {
+        enabled: true, lat: "", lon: "", symbol: "", comment: "", phg: emptyPhg(),
+        path: "WIDE2-1", interval: 1800,
+      },
+      extras: [defaultExtra("none"), defaultExtra("none")],
+    };
+  }
+
+  function stationSymbol(a) { return a.station.symbol || TYPE_SYMBOL[a.type]; }
+
+  function stationText(a) {
+    const s = a.station;
+    if (s.lat === "" || s.lon === "") return "";
+    const sym = stationSymbol(a);
+    const phg = phgCode(s.phg);
+    const comment = [phg, s.comment].filter(Boolean).join(" ");
+    return aprsPosition(s.lat, s.lon, sym[0], sym[1], comment);
+  }
+
+  function extraLoc(a, e) { return e.sameLoc ? a.station : e; }
+
+  function extraText(a, e) {
+    if (e.kind === "status") return ">" + (e.status || "");
+    const loc = extraLoc(a, e);
+    if (loc.lat === "" || loc.lon === "") return "";
+    let name, sym, comment;
+    if (e.kind === "repeater") {
+      name = repeaterName(e);
+      sym = "/r";
+      comment = repeaterComment(e);
+    } else {
+      name = String(e.name || "").slice(0, 9);
+      sym = e.symbol || "/#";
+      comment = [phgCode(e.phg), e.comment].filter(Boolean).join(" ");
+    }
+    // Objeto APRS con la marca de hora "permanente" 111111z.
+    return ";" + name.padEnd(9, " ") + "*111111z" + aprsLatLon(loc.lat, loc.lon, sym[0], sym[1]) + comment;
+  }
+
+  function buildConfig(a) {
+    const v = defaults();
+    const call = String(a.call || "").toUpperCase().trim();
+    v.DigipeaterCallsign = call;
+    v.DigipeaterAlias = "";
+    v.BeaconDestination = "APNU19";
+    // Esquema moderno WIDEn-N. Sin RELAY ni alias regionales (se pueden poner en modo experto).
+    v.UIDigiCall = "WIDE1-1";
+    v.UITraceCall = a.type === "full" ? "WIDE" : "";
+    v.UIFloodCall = "";
+    v.UITRACEOptions = 2;
+    v.UIFLOODOptions = 6;
+    v.InfoText = String(a.station.comment || "").slice(0, 80) || (call ? `UIDIGI ${call}` : "");
+
+    const safe = (fn) => { try { return fn(); } catch (e) { return ""; } };
+    const slots = [
+      a.station.enabled ? { path: a.station.path, interval: a.station.interval, text: safe(() => stationText(a)) } : null,
+      ...a.extras.map((e) => (e.kind !== "none" ? { path: e.path, interval: e.interval, text: safe(() => extraText(a, e)) } : null)),
+    ];
+    slots.forEach((b, idx) => {
+      const i = idx + 1;
+      v[`Beacon${i}Offset`] = 0;
+      if (!b) { v[`Beacon${i}Interval`] = 0; v[`Beacon${i}Path`] = ""; v[`Beacon${i}Text`] = ""; return; }
+      // Se restan unos segundos por baliza para que no salgan todas juntas.
+      v[`Beacon${i}Interval`] = Math.max(60, Number(b.interval) - idx * 10);
+      v[`Beacon${i}Path`] = b.path;
+      v[`Beacon${i}Text`] = b.text;
+    });
+    return v;
+  }
+
+  const api = { GROUPS, FIELDS, field, defaults, normalize, validateField, validate, generate, parse,
+    aprsLatLon, aprsPosition, SYMBOLS, TYPE_SYMBOL, PHG, phgCode, emptyPhg, repeaterName, repeaterComment,
+    defaultExtra, defaultAnswers, stationSymbol, stationText, extraText, buildConfig, setTranslator };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.UIDIGI = api;
+})(typeof window !== "undefined" ? window : this);
