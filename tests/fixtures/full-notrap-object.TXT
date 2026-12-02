@@ -51,6 +51,7 @@ LinkCheck              = 18000
 // ---- Beacons ----
 Beacon1Interval        = 600
 Beacon2Interval        = 1790
+// Beacon 3: disabled (interval 0)
 Beacon3Interval        = 0
 Beacon1Offset          = 0
 Beacon2Offset          = 0
