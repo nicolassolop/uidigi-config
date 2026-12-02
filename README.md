@@ -78,7 +78,7 @@ Si un campo queda vacío en el `.txt`, el configurador conserva el valor que ya 
    ```
    UIDGCFG LU1ABC.BIN LU1ABC.TXT
    ```
-   Según N8DEU, algunas copias de `UIDGCFG.EXE` 1.9b3 graban mal UIFLOODOptions y UITRACEOptions. UIGOLD.BIN no corrige eso; hace falta el configurador corregido `UIDFCFG32.EXE` (UITOOLS32).
+   Según N8DEU, algunas copias de `UIDGCFG.EXE` 1.9b3 (DOS) graban mal UIFLOODOptions y UITRACEOptions. UIGOLD.BIN no corrige eso. El configurador de Windows `UIDGCFG32.EXE` (2005, que N8DEU llama "UIDFCFG32"; viene en el paquete [UIdigi-Eprom-Tools](http://wa8lmf.net/miscinfo/UIdigi-Eprom-Tools.exe) de WA8LMF) guarda cada uno en su lugar (0x344 y 0x346), según el análisis de su código.
 4. Grabá el `.BIN` en una 27C256 (o en la mitad alta de una 27C512) con un programador como TL866/T48 o Willem.
 5. Instalá el chip con el TNC apagado, respetando la orientación.
 6. Al encenderlo, el digi transmite una baliza, y cada 60 minutos un ID `UIDIGI`. Verificalo en [aprs.fi](https://aprs.fi).
@@ -94,12 +94,18 @@ Si un campo queda vacío en el `.txt`, el configurador conserva el valor que ya 
 
 El nombre del objeto de repetidora es la frecuencia completada con espacios hasta 9 caracteres ([freqspec](http://www.aprs.org/info/freqspec.txt)). El archivo sale en ASCII con fin de línea CRLF.
 
+### Verificar tu UIDIGI.BIN (vista previa)
+
+En el paso 5 podés elegir tu `UIDIGI.BIN` o `UIGOLD.BIN`. Se lee solo en el navegador y se comprueba tamaño (32 039 bytes), firma `UIDIGI19` en 0x03B y SHA-256 (reconoce UIDIGI.BIN 1.9b3 y UIGOLD.BIN). Después muestra qué bytes cambiaría la configuración, campo por campo, y garantiza que nada fuera de 0x043–0x4C4 se toca.
+
+La simulación sigue el comportamiento de `UIDGCFG32.EXE` deducido de su código: un valor vacío conserva lo que ya tiene el BIN (por ejemplo el alias `AA00AA` y la clave de sysop de fábrica). **Todavía no se comparó byte a byte con la salida real del configurador, así que no se ofrece descargar el BIN.** El mapa de offsets está en `firmware.js`.
+
 ### Tests
 
 - En el navegador: abrí `tests/index.html` (por ejemplo https://nicolassolop.github.io/uidigi-config/tests/).
 - Con Node 18 o posterior: `node --test tests/`.
 
-Cubren rangos, importación del `UIDIGI.TXT` original, ida y vuelta sin pérdida, formatos APRS y cuatro escenarios de referencia (`tests/fixtures/*.TXT`). Los escenarios se escribieron a mano según la documentación; **todavía no se compararon con la salida de `UIDGCFG.EXE`**.
+Cubren rangos, importación del `UIDIGI.TXT` original, lectura y simulación del BIN (`tests/fixtures/*-cfg.hex`: solo la zona de configuración de UIDIGI.BIN y UIGOLD.BIN, sin código del firmware), ida y vuelta sin pérdida, formatos APRS y cuatro escenarios de referencia (`tests/fixtures/*.TXT`). Los escenarios se escribieron a mano según la documentación; **todavía no se compararon con la salida de `UIDGCFG.EXE`**.
 
 ### Advertencia
 
@@ -179,7 +185,7 @@ If a field is left empty in the `.txt`, the tool keeps the value already in the 
    ```
    UIDGCFG N0CALL.BIN N0CALL.TXT
    ```
-   According to N8DEU, some copies of `UIDGCFG.EXE` 1.9b3 write UIFLOODOptions and UITRACEOptions wrong. UIGOLD.BIN does not fix that; you need the fixed `UIDFCFG32.EXE` tool (UITOOLS32).
+   According to N8DEU, some copies of `UIDGCFG.EXE` 1.9b3 (DOS) write UIFLOODOptions and UITRACEOptions wrong. UIGOLD.BIN does not fix that. The Windows tool `UIDGCFG32.EXE` (2005, called "UIDFCFG32" by N8DEU; it ships in WA8LMF's [UIdigi-Eprom-Tools](http://wa8lmf.net/miscinfo/UIdigi-Eprom-Tools.exe) package) stores each one in its own place (0x344 and 0x346), according to an analysis of its code.
 4. Burn the `.BIN` into a 27C256 (or the upper half of a 27C512) with a programmer such as a TL866/T48 or Willem.
 5. Install the chip with the TNC powered off, matching the orientation notch.
 6. At power-up the digi sends a beacon, and every 60 minutes a `UIDIGI` ID. Check it on [aprs.fi](https://aprs.fi).
@@ -195,12 +201,18 @@ If a field is left empty in the `.txt`, the tool keeps the value already in the 
 
 The repeater object name is the frequency padded with spaces to 9 characters ([freqspec](http://www.aprs.org/info/freqspec.txt)). The file is written in ASCII with CRLF line endings.
 
+### Check your UIDIGI.BIN (preview)
+
+In step 5 you can pick your `UIDIGI.BIN` or `UIGOLD.BIN`. It is read only in the browser; size (32,039 bytes), the `UIDIGI19` signature at 0x03B and SHA-256 are checked (UIDIGI.BIN 1.9b3 and UIGOLD.BIN are recognized). It then lists the bytes the configuration would change, field by field, and guarantees nothing outside 0x043–0x4C4 is touched.
+
+The simulation follows the behavior of `UIDGCFG32.EXE` deduced from its code: an empty value keeps what the BIN already has (for example the `AA00AA` alias and the factory sysop password). **It has not been compared byte by byte with the real configurator output yet, so the BIN is not offered for download.** The offset map is in `firmware.js`.
+
 ### Tests
 
 - In the browser: open `tests/index.html` (e.g. https://nicolassolop.github.io/uidigi-config/tests/).
 - With Node 18 or later: `node --test tests/`.
 
-They cover ranges, importing the original `UIDIGI.TXT`, lossless round trips, APRS formats and four reference scenarios (`tests/fixtures/*.TXT`). The scenarios were written by hand from the documentation; **they have not yet been compared with `UIDGCFG.EXE` output**.
+They cover ranges, importing the original `UIDIGI.TXT`, reading and simulating the BIN (`tests/fixtures/*-cfg.hex`: only the configuration area of UIDIGI.BIN and UIGOLD.BIN, no firmware code), lossless round trips, APRS formats and four reference scenarios (`tests/fixtures/*.TXT`). The scenarios were written by hand from the documentation; **they have not yet been compared with `UIDGCFG.EXE` output**.
 
 ### Disclaimer
 
@@ -218,6 +230,7 @@ Values follow the documentation listed in References. Anything unverified (e.g. 
 | `i18n.js` | Textos ES/EN / ES/EN texts |
 | `style.css` | Estilos / Styles |
 | `img/` | Símbolos APRS / APRS symbols |
+| `firmware.js` | Verificación, lectura y simulación del BIN / BIN check, decoding and simulation |
 | `tests/` | Tests, escenarios y archivos de referencia / Tests, scenarios and reference files |
 | `CHANGELOG.md` | Cambios / Changes |
 

@@ -129,6 +129,17 @@
         <div data-i18n-html="burn.body"></div>
       </details>
 
+      <details id="fwcheck" class="about">
+        <summary data-i18n="fw.title"></summary>
+        <div data-i18n-html="fw.help"></div>
+        <p class="toolbar">
+          <label class="btn"><span data-i18n="fw.pick"></span>
+            <input type="file" id="fw-file" accept=".bin,.BIN,application/octet-stream" hidden>
+          </label>
+        </p>
+        <div id="fw-out"></div>
+      </details>
+
       <details id="expert">
         <summary data-i18n="expert.summary"></summary>
         <p class="hint"><span data-i18n="expert.help"></span></p>
@@ -318,6 +329,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
+<script src="firmware.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

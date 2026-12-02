@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/). / Format based on Keep a Changelog.
 
+## [1.2.0] - 2026-12-02
+
+Análisis estático de `UIDGCFG32.EXE` (Windows, 2005, paquete WA8LMF) y de las imágenes `UIDIGI.BIN` / `UIGOLD.BIN`. Ningún ejecutable se corrió.
+Static analysis of `UIDGCFG32.EXE` (Windows, 2005, WA8LMF package) and of the `UIDIGI.BIN` / `UIGOLD.BIN` images. No executable was run.
+
+### Agregado / Added
+- `DigipeaterEnable` (0/1, por defecto 1): lo lee UIDGCFG32 aunque no figura en `UIDIGI.TXT`. / Read by UIDGCFG32 though missing from `UIDIGI.TXT`.
+- `firmware.js` y sección "Verificar tu UIDIGI.BIN" en el paso 5: tamaño, firma, SHA-256, configuración actual del BIN y bytes que cambiarían. Solo vista previa, sin descarga. / BIN check section in step 5. Preview only, no download.
+- Tests del mapa de offsets, lectura de UIDIGI.BIN/UIGOLD.BIN, codificación de indicativos y simulación (fixtures con solo la zona de configuración). / Tests for the offset map, decoding, callsign encoding and simulation.
+
+### Corregido / Fixed
+- `DigipeaterAlias`: 1-6 caracteres sin SSID, como dice `UIDIGI.TXT` (antes aceptaba SSID). / 1-6 characters, no SSID.
+- Los textos no pueden contener `//`, `/*` ni nombres de parámetros: UIDGCFG32 los toma como comentario o busca las claves en toda la línea. / Texts can't contain `//`, `/*` or parameter names.
+- Ayuda: alias vacío conserva `AA00AA` del BIN; `DuplicateSuppression` original 28 en el BIN y 25 en el TXT; nombre correcto `UIDGCFG32`. / Help updates.
+
 ## [1.1.0] - 2026-12-01
 
 Auditoría contra la distribución original UIDIGI 1.9 beta 3 (`UIDG19B3.ZIP`) y la comparación byte a byte de `UIDIGI.BIN` con `UIGOLD.BIN` (N8DEU).

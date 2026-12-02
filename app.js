@@ -15,9 +15,11 @@
   const CALL_RE = /^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$/;
   // Alias UIFLOOD / UITRACE: 1-5 letras/números sin SSID (el firmware agrega n-N).
   const ALIAS_RE = /^[A-Z0-9]{1,5}$/;
+  // Alias del digipeater: "Up to 6 characters (NO SSID)" (UIDIGI.TXT). En el BIN ocupa 6 bytes sin SSID.
+  const DIGI_ALIAS_RE = /^[A-Z0-9]{1,6}$/;
 
   // ---- Definición de parámetros ------------------------------------------
-  // type: call | calllist | alias | text | int | bool | select
+  // type: call | calllist | alias | digialias | text | int | bool | select
   // since: "x.y" => solo se escribe si la versión es x.y
   // orig: valor que trae el UIDIGI.BIN / UIDIGI.TXT original 1.9b3 (si difiere de la recomendación)
   // aliases: otras grafías aceptadas al importar
@@ -25,7 +27,7 @@
   const GROUPS = [
     { id: "ident", file: "Identification", fields: [
       { key: "DigipeaterCallsign", type: "call", required: true, def: "" },
-      { key: "DigipeaterAlias", type: "call", def: "" },
+      { key: "DigipeaterAlias", type: "digialias", def: "" },
       { key: "BeaconDestination", type: "call", def: "APNU3B", orig: "APNU19" },
       { key: "AuxDestination", type: "call", def: "AUX" },
     ] },
@@ -40,6 +42,8 @@
       { key: "WestPath", type: "calllist", max: 8, def: "" },
     ] },
     { id: "digi", file: "Digipeating", fields: [
+      // No figura en UIDIGI.TXT, pero UIDGCFG32 la lee y la guarda en 0x328 del BIN (1 en el original).
+      { key: "DigipeaterEnable", type: "bool", def: 1, orig: 1 },
       { key: "UIDigiCall", type: "calllist", max: 8, def: "WIDE1-1", orig: "RELAY,WIDE,TRACE" },
       { key: "UIFloodCall", type: "alias", def: "NOFLD", orig: "WIDE" },
       { key: "UITraceCall", type: "alias", def: "NOTRC", orig: "TRACE" },
@@ -49,9 +53,9 @@
       { key: "BudList", type: "calllist", max: 8, def: "", wildcard: true },
       { key: "PreemptCalls", type: "calllist", max: 8, def: "" },
       { key: "PreemptAdd", type: "calllist", max: 8, def: "" },
-      // En el UIDIGI.TXT original la clave se escribe "PreeemptedDigipeat"; N8DEU usa esta forma. Se aceptan las dos al importar.
+      // UIDGCFG32 busca "PreemptedDigipeat"; el UIDIGI.TXT original la escribe "PreeemptedDigipeat" (no coincide). Se aceptan las dos al importar.
       { key: "PreemptedDigipeat", type: "int", min: 0, max: 3, def: 0, aliases: ["PreeemptedDigipeat"] },
-      { key: "DuplicateSuppression", type: "int", min: 0, max: 180, def: 30, orig: 28 },
+      { key: "DuplicateSuppression", type: "int", min: 0, max: 180, def: 30, orig: "28 (UIDIGI.BIN) / 25 (UIDIGI.TXT)" },
       { key: "LoopSuppression", type: "int", min: 0, max: 3, def: 3 },
       { key: "HandleUISSID", type: "bool", def: 0, orig: 0 },
       { key: "ReplyToQuery", type: "bool", def: 1 },
@@ -92,6 +96,7 @@
   const FIELDS = GROUPS.flatMap((g) => g.fields);
   const FIELD_BY_KEY = Object.fromEntries(FIELDS.flatMap((f) => [f.key, ...(f.aliases || [])].map((k) => [k.toLowerCase(), f])));
   const field = (k) => FIELD_BY_KEY[k.toLowerCase()];
+  const KEY_NAMES = FIELDS.map((f) => f.key);
 
   function defaults() {
     const v = { _version: "1.9" };
@@ -120,6 +125,7 @@
     switch (f.type) {
       case "call": return CALL_RE.test(v) ? null : T("v.badCall");
       case "alias": return ALIAS_RE.test(v) ? null : T("v.badAlias");
+      case "digialias": return DIGI_ALIAS_RE.test(v) ? null : T("v.badDigiAlias");
       case "calllist": {
         const items = v.split(",");
         if (items.length > f.max) return T("v.maxItems", { max: f.max, n: items.length });
@@ -130,6 +136,10 @@
       case "text":
         if (v.length > f.max) return T("v.maxChars", { max: f.max, n: v.length });
         if (/[^\x20-\x7E]/.test(v)) return T("v.ascii");
+        // UIDGCFG32 corta el valor en "//" o "/*" (comentario) y busca las claves como subcadena en toda la línea.
+        if (/\/\/|\/\*/.test(v)) return T("v.comment");
+        { const k = KEY_NAMES.find((n) => v.toUpperCase().includes(n.toUpperCase()));
+          if (k) return T("v.keyInText", { key: k }); }
         return null;
       case "int":
       case "bool": {

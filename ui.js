@@ -519,6 +519,48 @@
     setTimeout(() => (btn.textContent = t("copy")), 1500);
   });
 
+  // ---- Verificación de la imagen UIDIGI.BIN (solo lectura, sin descarga) ----
+  const FW = window.UIDIGI_FW;
+  let fw = null; // { name, bytes, hash }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  $("#fw-file").addEventListener("change", async (ev) => {
+    const file = ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    fw = { name: file.name, bytes, hash: await FW.sha256(bytes) };
+    renderFw();
+  });
+  function renderFw() {
+    const out = $("#fw-out");
+    if (!fw) { out.innerHTML = ""; return; }
+    const c = FW.check(fw.bytes);
+    const known = fw.hash && FW.KNOWN[fw.hash];
+    const yes = (ok) => (ok ? "✓ " : "✗ ");
+    let h = `<ul class="fwchecks">
+      <li class="${c.sizeOk ? "ok" : "bad"}">${yes(c.sizeOk)}${esc(t("fw.size", { n: c.size, want: FW.SIZE }))}</li>
+      <li class="${c.sigOk ? "ok" : "bad"}">${yes(c.sigOk)}${esc(t("fw.sig", { sig: FW.SIGNATURE, off: FW.toHex(FW.SIG_OFFSET) }))}</li>
+      <li>SHA-256: <code>${esc(fw.hash || "—")}</code><br>${esc(known ? t("fw.known", { name: known }) : t("fw.unknown"))}</li>
+    </ul>`;
+    if (!c.ok) { out.innerHTML = h + `<p class="msg bad">${esc(t("fw.reject"))}</p>`; return; }
+    let r;
+    try { r = FW.apply(fw.bytes, U.parse(U.generate(values)).values); }
+    catch (e) { out.innerHTML = h + `<p class="msg bad">${esc(t("fw.cfgerr"))}</p>`; return; }
+    const show = (v) => (v === "" ? `<em>${esc(t("fw.empty"))}</em>` : `<code>${esc(v)}</code>`);
+    const rows = r.fields.filter((f) => f.changed || (f.kept && f.before !== ""));
+    h += `<p class="msg ok">${esc(t("fw.summary", { n: r.changedBytes, f: r.fields.filter((f) => f.changed).length,
+      from: FW.toHex(FW.CFG_START), to: FW.toHex(FW.CFG_END - 1) }))}</p>`;
+    h += `<div class="fwtable-wrap"><table class="fwtable"><thead><tr><th>${esc(t("fw.th.key"))}</th><th>${esc(t("fw.th.off"))}</th>`
+      + `<th>${esc(t("fw.th.before"))}</th><th>${esc(t("fw.th.after"))}</th></tr></thead><tbody>`;
+    for (const f of rows) {
+      h += `<tr class="${f.kept ? "kept" : ""}"><td>${esc(f.key)}</td><td><code>${FW.toHex(f.offset)}</code> (${f.length})</td>`
+        + `<td>${show(f.before)}</td><td>${f.kept ? esc(t("fw.kept")) : show(f.after)}</td></tr>`;
+    }
+    h += "</tbody></table></div>";
+    h += `<p class="msg warnbox">${t("fw.nodl")}</p>`;
+    out.innerHTML = h;
+  }
+
   // ---- Refresco general ---------------------------------------------------
   function refresh() {
     values = Object.assign(U.buildConfig(answers), overrides);
@@ -562,6 +604,7 @@
     summary();
     updateExpert(cfgErrors);
     $("#preview").textContent = U.generate(values, { eol: "\n" });
+    renderFw();
     save();
   }
 
