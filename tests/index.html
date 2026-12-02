@@ -12,16 +12,17 @@
 </style>
 </head>
 <body>
-<h1>Tests de app.js</h1>
+<h1>Tests de app.js y firmware.js</h1>
 <p>Corren en el navegador. En Node: <code>node --test tests/</code>.</p>
 <p id="sum">Corriendo…</p>
 <ol id="out"></ol>
 <script src="../app.js"></script>
+<script src="../firmware.js"></script>
 <script src="scenarios.js"></script>
 <script src="cases.js"></script>
 <script>
 (async () => {
-  const U = window.UIDIGI, S = window.UIDIGI_SCENARIOS;
+  const U = window.UIDIGI, S = window.UIDIGI_SCENARIOS, F = window.UIDIGI_FW;
   const fixture = async (name) => {
     const r = await fetch("fixtures/" + name, { cache: "no-store" });
     if (!r.ok) throw new Error("No existe fixtures/" + name);
@@ -37,7 +38,7 @@
   for (const c of window.UIDIGI_TESTS) {
     const li = document.createElement("li");
     li.textContent = c.name;
-    try { await c.fn({ U, S, fixture, eq, ok }); li.className = "pass"; results.push([c.name, true]); }
+    try { await c.fn({ U, S, F, fixture, eq, ok }); li.className = "pass"; results.push([c.name, true]); }
     catch (e) {
       fails++; li.className = "fail"; results.push([c.name, false, String(e.message)]);
       const pre = document.createElement("pre"); pre.textContent = e.message; li.append(pre);
