@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UIDIGI config — verificación byte a byte / byte-by-byte check</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; max-width: 70rem; margin: 1.5rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+  .en { color: #666; }
+  table { border-collapse: collapse; width: 100%; font-size: .9em; margin: .5rem 0; }
+  th, td { border-bottom: 1px solid #ddd; padding: .25em .4em; text-align: left; vertical-align: top; }
+  .ok { color: #11632b; } .bad { color: #a11; } .warn { color: #8a5a00; }
+  code, pre { font-family: ui-monospace, monospace; font-size: .9em; }
+  pre { background: #f4f4f4; padding: .5em; overflow-x: auto; white-space: pre-wrap; }
+  label { display: block; margin: .4rem 0; }
+  textarea { width: 100%; height: 10rem; font-family: ui-monospace, monospace; font-size: .8em; }
+</style>
+</head>
+<body>
+<h1>Verificación byte a byte contra UIDGCFG32 <span class="en">/ Byte-by-byte check against UIDGCFG32</span></h1>
+<p>Compara los .BIN que produjo el programa real con la simulación de <code>uidgcfg.js</code>. Todo se procesa en este navegador: ningún archivo se envía a ningún lado.
+<br><span class="en">Compares the .BIN files produced by the real program with the <code>uidgcfg.js</code> simulation. Everything runs in this browser: no file is sent anywhere.</span></p>
+<p>Procedimiento: <code>docs/MATRIZ.md</code>. <span class="en">Procedure: <code>docs/MATRIZ.md</code>.</span></p>
+
+<h2>1. BIN de partida <span class="en">/ Source BIN</span></h2>
+<label>UIDIGI.BIN sin modificar (UIDG19B3.ZIP) <span class="en">/ unmodified UIDIGI.BIN</span>: <input type="file" id="src" accept=".bin,.BIN"></label>
+<div id="src-out"></div>
+
+<h2>2. Matriz <span class="en">/ Matrix</span></h2>
+<label>Todos los archivos de la carpeta OUT32 u OUTDOS (Mxx.BIN, Mxx.LOG, EXIT.TXT) <span class="en">/ all files from OUT32 or OUTDOS</span>:
+  <input type="file" id="mx" multiple></label>
+<div id="mx-out"></div>
+
+<h2>3. Un caso suelto <span class="en">/ Single case</span></h2>
+<label>.TXT: <input type="file" id="one-txt"></label>
+<label>.BIN resultante <span class="en">/ resulting .BIN</span>: <input type="file" id="one-bin"></label>
+<div id="one-out"></div>
+
+<h2>Informe <span class="en">/ Report</span></h2>
+<p>Para adjuntar a un reporte. Contiene solo diferencias y hashes, no los archivos. <span class="en">To attach to a report. Only differences and hashes, not the files.</span></p>
+<textarea id="report" readonly></textarea>
+
+<script src="../app.js?v=1.3.0"></script>
+<script src="../firmware.js?v=1.3.0"></script>
+<script src="../uidgcfg.js?v=1.3.0"></script>
+<script src="../tests/scenarios.js?v=1.3.0"></script>
+<script src="../tests/matrix.js?v=1.3.0"></script>
+<script>
+(function () {
+  "use strict";
+  const U = window.UIDIGI, F = window.UIDIGI_FW, G = window.UIDGCFG32_SIM, S = window.UIDIGI_SCENARIOS, MX = window.UIDIGI_MATRIX;
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const latin1 = (b) => { let s = ""; for (const x of b) s += String.fromCharCode(x); return s; };
+  const bytesOf = async (f) => new Uint8Array(await f.arrayBuffer());
+  const hx = (n) => "0x" + n.toString(16).toUpperCase().padStart(3, "0");
+  const b2 = (n) => (n === undefined ? "—" : n.toString(16).toUpperCase().padStart(2, "0"));
+  const FACTORY = "7303781833caf215b6dfc45121e43924f33091abda4dc8e16b481c74c190c87c";
+  let src = null;
+  const report = { tool: "uidigi-config verify 1.3.0", source: null, cases: [] };
+  const show = () => { $("#report").value = JSON.stringify(report, null, 1); };
+
+  // Mensajes del programa sin BEL ni CR, sin líneas vacías.
+  const cleanLog = (t) => t.replace(/\x07/g, "").replace(/\r/g, "").split("\n").map((l) => l.trimEnd()).filter(Boolean);
+
+  function compare(id, expected, real) {
+    const d = G.diff(expected.image || src, real);
+    const fields = [...new Set(d.map((x) => x.field))];
+    return { id, ok: d.length === 0 && real.length === src.length, diffs: d, fields };
+  }
+  function row(c, title) {
+    const st = c.ok ? `<span class="ok">✓ idéntico / identical</span>` : `<span class="bad">✗ ${c.diffs.length} bytes: ${esc(c.fields.join(", "))}</span>`;
+    const det = c.diffs.slice(0, 40).map((x) => `${hx(x.offset)} ${esc(x.field)}: sim ${b2(x.a)} / real ${b2(x.b)}`).join("\n");
+    const log = c.log ? (c.log.ok ? `<br><span class="ok">consola igual / console matches</span>`
+      : `<br><span class="warn">consola distinta / console differs</span><pre>sim:\n${esc(c.log.sim.join("\n"))}\nreal:\n${esc(c.log.real.join("\n"))}</pre>`) : "";
+    const exit = c.exit !== undefined ? `<br>exit: sim ${c.exit.sim} / real ${esc(c.exit.real)}` : "";
+    return `<tr><td>${esc(c.id)}</td><td>${esc(title || "")}</td><td>${st}${det ? `<pre>${det}</pre>` : ""}${log}${exit}</td></tr>`;
+  }
+
+  $("#src").addEventListener("change", async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    src = await bytesOf(f);
+    const h = await F.sha256(src), c = F.check(src);
+    report.source = { name: f.name, size: src.length, sha256: h };
+    $("#src-out").innerHTML = `<p class="${c.ok ? "ok" : "bad"}">${c.ok ? "✓" : "✗"} ${src.length} bytes, firma / signature ${c.sigOk ? "OK" : "✗"}</p>`
+      + `<p class="${h === FACTORY ? "ok" : "warn"}">SHA-256 ${esc(h)}${h === FACTORY ? " = UIDIGI.BIN 1.9b3 de fábrica / factory" : " — no es el de fábrica: las predicciones de la matriz suponen el de fábrica / not the factory image"}</p>`;
+    show();
+  });
+
+  $("#mx").addEventListener("change", async (ev) => {
+    if (!src) { $("#mx-out").innerHTML = `<p class="bad">Primero el BIN de partida / source BIN first.</p>`; return; }
+    const files = Object.fromEntries(Array.from(ev.target.files).map((f) => [f.name.toUpperCase(), f]));
+    const exits = {};
+    if (files["EXIT.TXT"]) for (const l of (await files["EXIT.TXT"].text()).split(/\r?\n/)) { const m = /^(M\d\d)\s+(-?\d+)/.exec(l.trim()); if (m) exits[m[1]] = m[2]; }
+    const ctx = { U, S, fixture: async (n) => latin1(new Uint8Array(await (await fetch("../tests/fixtures/" + n, { cache: "no-store" })).arrayBuffer())) };
+    let rows = "", n = 0, good = 0;
+    report.cases = report.cases.filter((c) => !/^M\d\d$/.test(c.id));
+    for (const c of MX.CASES) {
+      const bin = files[c.id + ".BIN"]; if (!bin) continue;
+      const sim = G.simulate(src, await MX.caseText(c, ctx), { txtName: c.id + ".TXT" });
+      const r = compare(c.id, sim, await bytesOf(bin));
+      if (files[c.id + ".LOG"]) {
+        const real = cleanLog(await files[c.id + ".LOG"].text()), s = sim.console;
+        r.log = { ok: JSON.stringify(real) === JSON.stringify(s), sim: s, real };
+      }
+      if (exits[c.id] !== undefined) r.exit = { sim: sim.exitCode, real: exits[c.id] };
+      n++; if (r.ok) good++;
+      rows += row(r, c.title);
+      report.cases.push({ id: r.id, identical: r.ok, diffs: r.diffs.map((x) => [hx(x.offset), x.field, b2(x.a), b2(x.b)]),
+        console: r.log ? r.log.ok : null, exit: r.exit || null });
+    }
+    $("#mx-out").innerHTML = n ? `<p class="${good === n ? "ok" : "bad"}">${good} de ${n} idénticos / ${good} of ${n} identical</p><table><tr><th>Caso</th><th>Qué prueba / tests</th><th>Resultado / result</th></tr>${rows}</table>`
+      : `<p class="bad">No hay archivos Mxx.BIN / no Mxx.BIN files.</p>`;
+    show();
+  });
+
+  async function single() {
+    const t = $("#one-txt").files[0], b = $("#one-bin").files[0];
+    if (!t || !b) return;
+    if (!src) { $("#one-out").innerHTML = `<p class="bad">Primero el BIN de partida / source BIN first.</p>`; return; }
+    const sim = G.simulate(src, latin1(await bytesOf(t)), { txtName: t.name });
+    const r = compare(t.name, sim, await bytesOf(b));
+    const unc = sim.uncertain.length ? `<p class="warn">Incierto / uncertain: ${esc(sim.uncertain.join("; "))}</p>` : "";
+    $("#one-out").innerHTML = unc + `<table>${row(r)}</table><pre>${esc(sim.console.join("\n"))}</pre>`;
+    report.cases = report.cases.filter((c) => c.id !== r.id);
+    report.cases.push({ id: r.id, identical: r.ok, diffs: r.diffs.map((x) => [hx(x.offset), x.field, b2(x.a), b2(x.b)]) });
+    show();
+  }
+  $("#one-txt").addEventListener("change", single);
+  $("#one-bin").addEventListener("change", single);
+  show();
+})();
+</script>
+</body>
+</html>
