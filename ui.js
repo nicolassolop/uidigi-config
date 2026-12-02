@@ -301,7 +301,6 @@
     }
     if (e.kind === "repeater") {
       if (!U.repeaterName(e)) return t("rp.freq.bad");
-      if (!/^[A-Za-z0-9\-_=!^@]{0,2}$/.test(e.suffix)) return t("rp.suffix.bad");
       if ((e.toneType === "T" || e.toneType === "C" || e.toneType === "D") && !e.toneVal) return t("rp.toneval.bad");
       if (e.offsetSel === "custom") {
         const o = Number(e.offset);

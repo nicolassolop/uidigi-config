@@ -259,7 +259,8 @@
   function repeaterName(e) {
     const f = Number(e.freq);
     if (!(f >= 100 && f < 1000)) return "";
-    return f.toFixed(3) + String(e.suffix || "").toUpperCase().padEnd(2, " ").slice(0, 2);
+    // Nombre de 9 caracteres: la frecuencia FFF.FFF completada con espacios (sin sufijo).
+    return f.toFixed(3).padEnd(9, " ");
   }
   function repeaterComment(e) {
     const parts = [];
@@ -285,7 +286,7 @@
       sameLoc: true, lat: "", lon: "",
       symbol: kind === "repeater" ? "/r" : "/#",
       name: "", comment: "", phg: emptyPhg(), status: "",
-      freq: "", suffix: "", toneType: "T", toneVal: "", narrow: false, offsetSel: "", offset: "", range: "", rangeUnit: "k",
+      freq: "", toneType: "T", toneVal: "", narrow: false, offsetSel: "", offset: "", range: "", rangeUnit: "k",
     };
   }
   function defaultAnswers() {

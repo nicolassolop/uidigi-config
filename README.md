@@ -54,11 +54,11 @@ Cada opción tiene ayuda contextual. El **modo experto** muestra todos los pará
 | Baliza | Ejemplo |
 |---|---|
 | Posición del digi | `!3125.21S/06411.33W#PHG5460 Digi Cerro` |
-| Repetidora | `;146.940-A*111111z3121.00S/06430.00WrT088 -060 R40k Club` |
+| Repetidora | `;146.940  *111111z3121.00S/06430.00WrT088 -060 R40k Club` |
 | Otro objeto | `;IGATE-CBA*111111z3125.21SI06411.33W&IGate RX` |
 | Estado | `>Digi operativo 145.570` |
 
-El sufijo de la repetidora (`-A`) es opcional. Sirve para que el nombre del objeto sea único, porque muchas repetidoras comparten la misma frecuencia ([freqspec](http://www.aprs.org/info/freqspec.txt)).
+El nombre del objeto de repetidora es la frecuencia completada con espacios hasta 9 caracteres ([freqspec](http://www.aprs.org/info/freqspec.txt)).
 
 El archivo sale en ASCII con fin de línea CRLF.
 
@@ -116,11 +116,11 @@ Every option has contextual help. **Expert mode** shows every parameter, includi
 | Beacon | Example |
 |---|---|
 | Digi position | `!3125.21S/06411.33W#PHG5460 Hilltop digi` |
-| Repeater | `;146.940-A*111111z3121.00S/06430.00WrT088 -060 R40k Club` |
+| Repeater | `;146.940  *111111z3121.00S/06430.00WrT088 -060 R40k Club` |
 | Other object | `;IGATE-NYC*111111z3125.21SI06411.33W&RX IGate` |
 | Status | `>Digi on air 144.390` |
 
-The repeater suffix (`-A`) is optional. It makes the object name unique, because many repeaters share the same frequency ([freqspec](http://www.aprs.org/info/freqspec.txt)).
+The repeater object name is the frequency padded with spaces to 9 characters ([freqspec](http://www.aprs.org/info/freqspec.txt)).
 
 The file is written in ASCII with CRLF line endings.
 
