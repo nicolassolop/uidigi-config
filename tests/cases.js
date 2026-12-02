@@ -151,12 +151,14 @@
     ok(v("ABCDEFG") !== null && v("RELAY-1") !== null, "inválidos");
   });
 
-  test("textos: sin // ni /* ni nombres de parámetros", ({ U, ok }) => {
+  test("textos: sin //, /* ni */; los nombres de parámetros están permitidos", ({ U, ok, eq }) => {
     const v = (x) => U.validateField(U.field("Beacon1Text"), x);
     ok(v("!3125.20S/06411.28W# Digi") === null, "normal");
     ok(v(">ver http://example.com") !== null, "//");
     ok(v(">a /* b") !== null, "/*");
-    ok(v(">mi infotext") !== null && v(">retry") !== null, "nombre de parámetro");
+    ok(v(">a */ b") !== null, "*/");
+    ok(v(">mi infotext") === null && v(">retry") === null, "UIDGCFG32 compara el principio de la línea, no busca en toda la línea");
+    eq(U.normalize(U.field("Beacon1Text"), "  hola  "), "hola");
   });
 
   // ---- Etapa E: imagen .BIN ---------------------------------------------------------
@@ -179,7 +181,8 @@
       const h = await F.sha256(seg);
       ok(h === null || h === segHash, n + " hash");
     }
-    eq(await F.sha256(new Uint8Array([0x61, 0x62, 0x63])), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    const abc = await F.sha256(new Uint8Array([0x61, 0x62, 0x63])); // null sin WebCrypto
+    ok(abc === null || abc === "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "SHA-256");
   });
 
   test("el mapa cubre exactamente los parámetros de la app", ({ U, F, eq }) => {
@@ -219,26 +222,79 @@
     eq(threw, true);
   });
 
-  test("simulación: escribe cada escenario solo en la zona de configuración", async ({ U, S, F, fixture, eq, ok }) => {
-    const { img } = await image(F, fixture, "UIGOLD-cfg.hex");
-    const before = F.decode(img);
-    for (const s of S) {
-      const vals = U.parse(U.generate(U.buildConfig(s.answers))).values;
-      const r = F.apply(img, vals);
-      const after = F.decode(r.image);
-      for (const f of U.FIELDS) {
-        const n = U.normalize(f, vals[f.key]);
-        if (n === "") eq(after[f.key], before[f.key], s.id + " " + f.key + " vacío se conserva");
-        else eq(after[f.key], n, s.id + " " + f.key);
+  // Lo que la app quiere que quede en el BIN: el valor del .TXT, o el del BIN si la clave no se escribe.
+  const intended = (U, f, cfg, before) => {
+    const n = U.normalize(f, cfg[f.key]);
+    return n === "" && U.keepWhenBlank(f) ? before[f.key] : n;
+  };
+
+  test("UIDGCFG32: cada escenario sobre UIDIGI.BIN y UIGOLD.BIN deja los valores pedidos", async ({ U, S, F, G, fixture, eq, ok }) => {
+    for (const n of ["UIDIGI-1.9b3-cfg.hex", "UIGOLD-cfg.hex"]) {
+      const { img } = await image(F, fixture, n);
+      const before = F.decode(img);
+      for (const s of S) {
+        const cfg = U.buildConfig(s.answers);
+        const r = G.simulate(img, U.generate(cfg));
+        eq([r.exitCode, r.uncertain], [0, []], s.id);
+        const after = F.decode(r.image);
+        for (const f of U.FIELDS) eq(after[f.key], intended(U, f, cfg, before), `${n} ${s.id} ${f.key}`);
+        for (let i = 0; i < img.length; i++) if (i < F.CFG_START || i >= F.CFG_END) ok(r.image[i] === img[i], s.id + " fuera de zona");
+        const again = G.simulate(r.image, U.generate(cfg));
+        eq(again.fields.filter((f) => f.changed).map((f) => f.key), [], s.id + " idempotente");
+        eq(r.console.slice(1).filter((l) => !/^Error: Reading SysopPassword\./.test(l)), [], s.id + " sin otros mensajes");
       }
-      for (let i = 0; i < img.length; i++) if (i < F.CFG_START || i >= F.CFG_END) ok(r.image[i] === img[i], s.id + " fuera de zona");
-      eq(F.apply(r.image, vals).changedBytes, 0, s.id + " idempotente");
     }
   });
 
-  test("simulación: rechaza imágenes que no son UIDIGI 1.9b3", ({ F, ok }) => {
-    let threw = false; try { F.apply(new Uint8Array(32768), {}); } catch (e) { threw = true; }
-    ok(threw && !F.check(new Uint8Array(32039)).ok, "rechazada");
+  test("UIDGCFG32: rechaza imágenes sin la firma UIDIGI19", ({ G, F, eq, ok }) => {
+    const r = G.simulate(new Uint8Array(32768), "TxDelay = 5\r\n");
+    eq([r.exitCode, r.written], [1, false]);
+    ok(!F.check(new Uint8Array(32039)).ok, "check");
+  });
+
+  test("matriz: el simulador coincide con las predicciones hechas a mano", async (ctx) => {
+    const { F, G, eq } = ctx;
+    const MX = typeof module !== "undefined" && module.exports ? require("./matrix.js") : root.UIDIGI_MATRIX;
+    const { img: base } = await image(F, ctx.fixture, "UIDIGI-1.9b3-cfg.hex");
+    const before = F.decode(base), res = {};
+    for (const c of MX.CASES) res[c.id] = G.simulate(base, await MX.caseText(c, ctx), { txtName: c.id + ".TXT" });
+    for (const c of MX.CASES) {
+      const r = res[c.id];
+      eq(r.uncertain, [], c.id + " sin incertidumbre");
+      eq(r.exitCode, c.exit || 0, c.id + " exit");
+      if (c.console) eq(r.console.slice(1), c.console, c.id + " consola");
+      if (c.sameAs) { eq(G.diff(r.image, res[c.sameAs].image), [], c.id + " igual a " + c.sameAs); continue; }
+      if (!r.written) continue;
+      const after = F.decode(r.image), exp = c.expect || {}, bytes = c.bytes || {};
+      for (const k of Object.keys(exp)) eq(after[k], exp[k], c.id + " " + k);
+      for (const [o, v] of Object.entries(bytes)) eq(r.image[o], v, c.id + " byte " + F.toHex(Number(o)));
+      if (c.lines) {
+        // Casos mínimos: ningún otro campo cambia ni un byte.
+        const touched = new Set(Object.keys(exp));
+        for (const o of Object.keys(bytes)) touched.add(F.LAYOUT.find(([, off, len]) => o >= off && o < off + len)[0]);
+        eq(r.fields.filter((f) => f.changed && !touched.has(f.key)).map((f) => f.key), [], c.id + " sin otros cambios");
+      }
+    }
+    // M16: todos los campos como los pide la app (alias y contraseña se conservan).
+    const cfg = ctx.U.buildConfig(ctx.S.find((s) => s.id === "full-lu9cns-1").answers);
+    const a16 = F.decode(res.M16.image);
+    for (const f of ctx.U.FIELDS) eq(a16[f.key], intended(ctx.U, f, cfg, before), "M16 " + f.key);
+  });
+
+  test("UIDGCFG32: el mismo TXT da el mismo resultado funcional sobre UIDIGI.BIN y UIGOLD.BIN", async ({ U, S, F, G, fixture, eq }) => {
+    const a = (await image(F, fixture, "UIDIGI-1.9b3-cfg.hex")).img, b = (await image(F, fixture, "UIGOLD-cfg.hex")).img;
+    const txt = U.generate(U.buildConfig(S.find((s) => s.id === "full-lu9cns-1").answers));
+    const ra = G.simulate(a, txt), rb = G.simulate(b, txt);
+    eq(F.decode(ra.image), F.decode(rb.image));
+    // Solo difiere el byte de SSID que queda de TRACE7-7 en la ruta de la baliza 3 de UIDIGI.BIN.
+    eq(G.diff(ra.image, rb.image).map((d) => [d.offset, d.a, d.b, d.field]), [[0x0D6, 0x6E, 0x00, "Beacon3Path"]]);
+  });
+
+  test("UIDGCFG32: vaciar las rutas 2 y 3 de UIDIGI.BIN no da UIGOLD.BIN (quedan bytes de SSID)", async ({ F, G, fixture, eq }) => {
+    const a = (await image(F, fixture, "UIDIGI-1.9b3-cfg.hex")).img, b = (await image(F, fixture, "UIGOLD-cfg.hex")).img;
+    const r = G.simulate(a, "Beacon2Path =\r\nBeacon3Path =\r\n");
+    eq(F.decode(r.image), F.decode(b));
+    eq(G.diff(r.image, b).map((d) => [d.offset, d.a, d.b]), [[0x09D, 0x60, 0x00], [0x0D6, 0x6E, 0x00]]);
   });
 
   // ---- Perfil Full: archivo real LU9CNS-1 -------------------------------------------
@@ -273,7 +329,7 @@
     ok(/\/\/ Beacon 3: disabled \(interval 0\)\r\nBeacon3Interval\s+= 0\r/.test(txt), "comentario antes del intervalo");
     ok(!/disabled.*\r\nBeacon[12]Interval/.test(txt), "solo la 3");
     const comments = txt.split("\r\n").filter((l) => l.startsWith("//"));
-    ok(!comments.some((l) => U.FIELDS.some((f) => l.toUpperCase().includes(f.key.toUpperCase()))), "ningún comentario contiene un nombre de clave");
+    ok(comments.every((l) => !/=|\/\*|\*\//.test(l)), "comentarios sin '=', '/*' ni '*/'");
   });
 
   test("perfil Full: overlay L# con trapping, /# elegido a mano en LU9CNS-1", ({ U, S, eq }) => {
@@ -282,14 +338,42 @@
     eq(U.stationSymbol(a), "/#");
   });
 
-  test("perfil Full: simulación sobre UIGOLD escribe los offsets esperados", async ({ U, F, fixture, eq }) => {
-    const txt = await fixture("UIGOLD-cfg.hex");
-    const seg = Uint8Array.from(txt.split(/\r?\n/).filter((l) => l && !l.startsWith("#")).join("").match(/../g), (x) => parseInt(x, 16));
-    const img = new Uint8Array(F.SIZE).fill(0xFF); img.set(seg, F.SIG_OFFSET);
-    const r = F.apply(img, U.parse(await fixture("user-full-LU9CNS-1.TXT")).values).image;
-    const u16 = (o) => r[o] | (r[o + 1] << 8);
+  test("perfil Full: el archivo real sobre UIGOLD escribe los offsets esperados", async ({ F, G, fixture, eq }) => {
+    const { img } = await image(F, fixture, "UIGOLD-cfg.hex");
+    const sim = G.simulate(img, await fixture("user-full-LU9CNS-1.TXT"));
+    const r = sim.image, u16 = (o) => r[o] | (r[o + 1] << 8);
     eq([u16(0x328), u16(0x34C), u16(0x344), u16(0x346), u16(0x31A), u16(0x31C)], [1, 0, 6, 2, 255, 1]);
-    eq(F.decode(r).Beacon3Path, ""); // vacía: se conserva la de UIGOLD
+    const d = F.decode(r);
+    eq(d.Beacon3Path, "");
+    // Escrito con la versión 1.2.1: "DigipeaterAlias =" y "SysopPassword =" vacíos.
+    eq([d.DigipeaterAlias, d.SysopPassword], ["LU9CNS", ""]);
+    eq(sim.console.slice(1), ["Warning: Digipeater Callsign and Alias are equal!"]);
+  });
+
+  test("generador: claves vacías que se omiten y claves vacías que se escriben", ({ U, eq, ok }) => {
+    const v = Object.assign(U.defaults(), { DigipeaterCallsign: "LU1ABC", DigipeaterAlias: "", SysopPassword: "",
+      TxDelay: "", BeaconDestination: "", UIFloodCall: "", Beacon2Path: "", Beacon2Text: "" });
+    const txt = U.generate(v);
+    for (const k of ["DigipeaterAlias", "SysopPassword", "TxDelay", "BeaconDestination", "UIFloodCall"]) {
+      ok(!new RegExp("^" + k + "\\s*=", "m").test(txt), k + " no se escribe");
+      ok(txt.includes(`// ${k}: not set, the value stored in the .BIN is kept`), k + " comentario");
+    }
+    ok(/^Beacon2Path\s+=\r$/m.test(txt) && /^Beacon2Text\s+=\r$/m.test(txt), "ruta y texto vacíos sí se escriben");
+    eq(U.parse(txt).missing, ["DigipeaterAlias", "BeaconDestination", "UIFloodCall", "TxDelay", "SysopPassword"]);
+  });
+
+  test("trapping: perfiles estándar, estricto (N8DEU) y sin trapping", ({ U, S, eq, ok }) => {
+    const a = JSON.parse(JSON.stringify(S.find((s) => s.id === "full-lu9cns-1").answers));
+    const digi = (trap) => U.buildConfig(Object.assign(a, { trap })).UIDigiCall;
+    eq(digi("standard"), "WIDE1-1,WIDE7-7,WIDE6-6,WIDE5-5,WIDE4-4");
+    eq(digi("strict"), "WIDE1-1,WIDE7-7,WIDE6-6,WIDE5-5,WIDE4-4,WIDE3-3,WIDE3-2");
+    eq(digi("none"), "WIDE1-1");
+    eq([digi(true), digi(false)], [digi("standard"), digi("none")]); // respuestas guardadas antes de 1.3
+    eq(U.typeSymbol(Object.assign(a, { trap: "strict" })), "L#");
+    eq(U.typeSymbol(Object.assign(a, { trap: "none" })), "/#");
+    ok(U.validateField(U.field("UIDigiCall"), digi("strict")) === null, "7 de 8 entradas");
+    const fill = U.buildConfig(Object.assign({}, a, { type: "fillin", trap: "strict" }));
+    eq(fill.UIDigiCall, "WIDE1-1");
   });
 
   // ---- Escenarios de referencia ---------------------------------------------------

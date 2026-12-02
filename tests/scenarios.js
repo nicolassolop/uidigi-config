@@ -47,6 +47,10 @@
           path: "WIDE2-2", interval: 1800 }),
         extra(),
       ] } },
+    { id: "full-strict-trap", desc: "Full con trapping estricto (N8DEU: WIDE7-7 a WIDE3-2)", answers: {
+      type: "full", call: "LU4GHI-1", trap: "strict",
+      station: station({ comment: "Trapping estricto", phg: phg(4, 3, 3), path: "WIDE2-1", interval: 1800 }),
+      extras: [extra({ kind: "status", status: "Zona con mucho trafico", path: "", interval: 600 }), extra()] } },
     { id: "no-beacons", desc: "Fill-in sin balizas", answers: {
       type: "fillin", call: "LU3DEF-2", trap: true,
       station: station({ enabled: false }),
