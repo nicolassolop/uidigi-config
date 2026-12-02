@@ -178,6 +178,10 @@
       out.push("", `// ---- ${g.file} ----`);
       for (const f of fields) {
         const v = normalize(f, values[f.key]);
+        // Intervalo 0 = baliza deshabilitada. El comentario no repite el nombre de la clave
+        // (UIDGCFG32 busca las claves como subcadena en cualquier línea).
+        const bi = /^Beacon([123])Interval$/.exec(f.key);
+        if (bi && v === 0) out.push(`// Beacon ${bi[1]}: disabled (interval 0)`);
         out.push(`${f.key.padEnd(width)}= ${v}`.replace(/\s+$/, ""));
       }
     }

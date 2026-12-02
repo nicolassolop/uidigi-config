@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/). / Format based on Keep a Changelog.
 
+## [1.2.1] - 2026-12-02
+
+Verificación del perfil Full contra CHANGES.TXT, N8DEU, N5IN, symbols-new y freqspec. Detalle en `docs/VERIFICACION-FULL-DIGI.md`.
+Full profile checked against CHANGES.TXT, N8DEU, N5IN, symbols-new and freqspec. Details in `docs/VERIFICACION-FULL-DIGI.md`.
+
+### Agregado / Added
+- El `.TXT` marca cada baliza con intervalo 0: `// Beacon n: disabled (interval 0)`. / The `.TXT` marks every beacon with interval 0.
+- Aviso cuando un objeto de repetidora no va directo cada 600 s (freqspec). / Hint when a repeater object is not sent direct every 600 s.
+- Caso de prueba del perfil Full con un archivo real (`user-full-LU9CNS-1.TXT`) y su escenario. / Full profile test case from a real file.
+
+### Cambiado / Changed
+- Ayuda de UITRACEOptions y UIFLOODOptions con los bits de CHANGES.TXT 1.8b6; los comentarios de UIDIGI.TXT y del manual son de 1.7. / Help uses the 1.8b6 bit definitions.
+- Ayuda de UIDigiCall, UIFloodCall, BeaconInterval, BeaconOffset y PreemptedDigipeat con sus fuentes. / Help cites sources.
+
 ## [1.2.0] - 2026-12-02
 
 Análisis estático de `UIDGCFG32.EXE` (Windows, 2005, paquete WA8LMF) y de las imágenes `UIDIGI.BIN` / `UIGOLD.BIN`. Ningún ejecutable se corrió.

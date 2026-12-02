@@ -271,6 +271,10 @@
       $(".x-toneval", node).hidden = !(e.toneType === "T" || e.toneType === "C" || e.toneType === "D");
       $(".toneval-help", node).textContent = t(e.toneType === "D" ? "rp.toneval.dcs" : "rp.toneval.hz");
       $(".x-offset-custom", node).hidden = e.offsetSel !== "custom";
+      // freqspec: objeto de repetidora DIRECTO cada 10 minutos.
+      const reco = k === "repeater" && (String(e.path || "").trim() !== "" || Number(e.interval) !== 600);
+      $(".x-reco", node).hidden = !reco;
+      $(".x-reco", node).textContent = reco ? t("x.reco.repeater") : "";
       const room = extraRoom(e);
       $(".x-comment-help", node).textContent = t("x.comment.help." + (k === "object" ? "object" : "repeater")) +
         (room !== null && room >= 0 ? " " + t("x.room", { n: room }) : "");

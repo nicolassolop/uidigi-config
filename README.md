@@ -100,6 +100,10 @@ En el paso 5 podés elegir tu `UIDIGI.BIN` o `UIGOLD.BIN`. Se lee solo en el nav
 
 La simulación sigue el comportamiento de `UIDGCFG32.EXE` deducido de su código: un valor vacío conserva lo que ya tiene el BIN (por ejemplo el alias `AA00AA` y la clave de sysop de fábrica). **Todavía no se comparó byte a byte con la salida real del configurador, así que no se ofrece descargar el BIN.** El mapa de offsets está en `firmware.js`.
 
+### Verificación del perfil Full
+
+Cada valor del perfil Full está contrastado con la documentación original, N8DEU, N5IN y aprs.org en [`docs/VERIFICACION-FULL-DIGI.md`](docs/VERIFICACION-FULL-DIGI.md), con el estado de cada punto. No hubo pruebas en el aire.
+
 ### Tests
 
 - En el navegador: abrí `tests/index.html` (por ejemplo https://nicolassolop.github.io/uidigi-config/tests/).
@@ -206,6 +210,10 @@ The repeater object name is the frequency padded with spaces to 9 characters ([f
 In step 5 you can pick your `UIDIGI.BIN` or `UIGOLD.BIN`. It is read only in the browser; size (32,039 bytes), the `UIDIGI19` signature at 0x03B and SHA-256 are checked (UIDIGI.BIN 1.9b3 and UIGOLD.BIN are recognized). It then lists the bytes the configuration would change, field by field, and guarantees nothing outside 0x043–0x4C4 is touched.
 
 The simulation follows the behavior of `UIDGCFG32.EXE` deduced from its code: an empty value keeps what the BIN already has (for example the `AA00AA` alias and the factory sysop password). **It has not been compared byte by byte with the real configurator output yet, so the BIN is not offered for download.** The offset map is in `firmware.js`.
+
+### Full profile check
+
+Every Full profile value is checked against the original documentation, N8DEU, N5IN and aprs.org in [`docs/VERIFICACION-FULL-DIGI.md`](docs/VERIFICACION-FULL-DIGI.md) (Spanish), with the status of each item. No on-air tests were done.
 
 ### Tests
 
