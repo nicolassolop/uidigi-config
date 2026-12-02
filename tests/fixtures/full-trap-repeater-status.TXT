@@ -5,7 +5,7 @@
 
 // ---- Identification ----
 DigipeaterCallsign     = LU1ABC-3
-DigipeaterAlias        =
+// DigipeaterAlias: not set, the value stored in the .BIN is kept
 BeaconDestination      = APNU3B
 AuxDestination         = AUX
 
@@ -62,6 +62,6 @@ Beacon3Text            = >Digi operativo 144.930
 InfoText               = Cerro Uritorco
 
 // ---- System ----
-SysopPassword          =
+// SysopPassword: not set, the value stored in the .BIN is kept
 UIMessage              = 1
 UIOnly                 = 1

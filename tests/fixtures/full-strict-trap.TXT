@@ -1,0 +1,68 @@
+/*
+ * UIDIGI Configuration source file
+ * UIDIGI 1.9 - generated with uidigi-config
+ */
+
+// ---- Identification ----
+DigipeaterCallsign     = LU4GHI-1
+// DigipeaterAlias: not set, the value stored in the .BIN is kept
+BeaconDestination      = APNU3B
+AuxDestination         = AUX
+
+// ---- Paths ----
+Beacon1Path            = WIDE2-1
+Beacon2Path            =
+Beacon3Path            =
+AuxPath                =
+NorthPath              =
+SouthPath              =
+EastPath               =
+WestPath               =
+
+// ---- Digipeating ----
+DigipeaterEnable       = 1
+UIDigiCall             = WIDE1-1,WIDE7-7,WIDE6-6,WIDE5-5,WIDE4-4,WIDE3-3,WIDE3-2
+UIFloodCall            = NOFLD
+UITraceCall            = WIDE
+UIFLOODOptions         = 6
+UITRACEOptions         = 2
+UIDIGICallSubstitution = 1
+BudList                =
+PreemptCalls           =
+PreemptAdd             =
+PreemptedDigipeat      = 0
+DuplicateSuppression   = 30
+LoopSuppression        = 3
+HandleUISSID           = 0
+ReplyToQuery           = 1
+UIPID                  = 240
+
+// ---- Radio / AX.25 ----
+TxDelay                = 30
+FullDuplex             = 0
+PPersistance           = 255
+SlotTime               = 1
+Frack                  = 5
+Maxframe               = 4
+Retry                  = 10
+RespTime               = 100
+LinkCheck              = 18000
+
+// ---- Beacons ----
+Beacon1Interval        = 1800
+Beacon2Interval        = 590
+// Beacon 3: disabled (interval 0)
+Beacon3Interval        = 0
+Beacon1Offset          = 0
+Beacon2Offset          = 0
+Beacon3Offset          = 0
+AuxRate                = 0
+Beacon1Text            = !3125.20SL06411.28W#PHG4330 Trapping estricto
+Beacon2Text            = >Zona con mucho trafico
+Beacon3Text            = >UIDIGI LU4GHI-1
+InfoText               = Trapping estricto
+
+// ---- System ----
+// SysopPassword: not set, the value stored in the .BIN is kept
+UIMessage              = 1
+UIOnly                 = 1

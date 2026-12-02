@@ -5,7 +5,7 @@
 
 // ---- Identification ----
 DigipeaterCallsign     = LU1ABC-1
-DigipeaterAlias        =
+// DigipeaterAlias: not set, the value stored in the .BIN is kept
 BeaconDestination      = APNU3B
 AuxDestination         = AUX
 
@@ -64,6 +64,6 @@ Beacon3Text            = >UIDIGI LU1ABC-1
 InfoText               = Fill-in Barrio Norte
 
 // ---- System ----
-SysopPassword          =
+// SysopPassword: not set, the value stored in the .BIN is kept
 UIMessage              = 1
 UIOnly                 = 1
