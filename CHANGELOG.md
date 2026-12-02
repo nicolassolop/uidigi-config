@@ -15,6 +15,7 @@ Static analysis of `UIDGCFG32.EXE` (Windows, 2005, WA8LMF package) and of the `U
 ### Corregido / Fixed
 - `DigipeaterAlias`: 1-6 caracteres sin SSID, como dice `UIDIGI.TXT` (antes aceptaba SSID). / 1-6 characters, no SSID.
 - Los textos no pueden contener `//`, `/*` ni nombres de parámetros: UIDGCFG32 los toma como comentario o busca las claves en toda la línea. / Texts can't contain `//`, `/*` or parameter names.
+- `index.html` y `tests/index.html` cargan los scripts y estilos con `?v=1.2.0` para que el navegador no mezcle versiones viejas y nuevas. / Scripts and styles are loaded with `?v=1.2.0` so browsers don't mix cached old and new files.
 - Ayuda: alias vacío conserva `AA00AA` del BIN; `DuplicateSuppression` original 28 en el BIN y 25 en el TXT; nombre correcto `UIDGCFG32`. / Help updates.
 
 ## [1.1.0] - 2026-12-01
