@@ -25,13 +25,15 @@
   }
   let overrides = (saved && saved.overrides) || {};
   let step = (saved && saved.step) || 1;
+  // Paso más avanzado al que llegó el usuario: solo los pasos anteriores se marcan con error.
+  let maxStep = (saved && saved.maxStep) || step;
   let values = {};
 
   function load() {
     try { return JSON.parse(localStorage.getItem(STORAGE)); } catch (e) { return null; }
   }
   function save() {
-    try { localStorage.setItem(STORAGE, JSON.stringify({ answers, overrides, step })); } catch (e) { /* sin almacenamiento */ }
+    try { localStorage.setItem(STORAGE, JSON.stringify({ answers, overrides, step, maxStep })); } catch (e) { /* sin almacenamiento */ }
   }
 
   // ---- Idioma -------------------------------------------------------------
@@ -463,6 +465,7 @@
   // ---- Navegación ---------------------------------------------------------
   function go(n) {
     step = Math.max(1, Math.min(LAST_STEP, n));
+    maxStep = Math.max(maxStep, step);
     $$(".step").forEach((s) => { s.hidden = Number(s.dataset.step) !== step; s.classList.remove("show-errors"); });
     $("#prev").disabled = step === 1;
     $("#next").hidden = step === LAST_STEP;
@@ -529,7 +532,8 @@
     $$("#steps button").forEach((b) => {
       const n = Number(b.dataset.go);
       b.classList.toggle("current", n === step);
-      b.classList.toggle("has-error", STEP_KEYS[n].some((k) => wErr[k]));
+      const visited = n < maxStep || $(`.step[data-step="${n}"]`).classList.contains("show-errors");
+      b.classList.toggle("has-error", visited && STEP_KEYS[n].some((k) => wErr[k]));
     });
 
     const nCfg = Object.keys(cfgErrors).length, nW = Object.keys(wErr).length;
