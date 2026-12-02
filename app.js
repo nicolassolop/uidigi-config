@@ -18,13 +18,15 @@
 
   // ---- Definición de parámetros ------------------------------------------
   // type: call | calllist | alias | text | int | bool | select
-  // since: "1.9" => solo se escribe si la versión es 1.9
+  // since: "x.y" => solo se escribe si la versión es x.y
+  // orig: valor que trae el UIDIGI.BIN / UIDIGI.TXT original 1.9b3 (si difiere de la recomendación)
+  // aliases: otras grafías aceptadas al importar
   // file: título del grupo en el archivo generado (ASCII, en inglés)
   const GROUPS = [
     { id: "ident", file: "Identification", fields: [
       { key: "DigipeaterCallsign", type: "call", required: true, def: "" },
       { key: "DigipeaterAlias", type: "call", def: "" },
-      { key: "BeaconDestination", type: "call", def: "APNU3B" },
+      { key: "BeaconDestination", type: "call", def: "APNU3B", orig: "APNU19" },
       { key: "AuxDestination", type: "call", def: "AUX" },
     ] },
     { id: "paths", file: "Paths", fields: [
@@ -38,32 +40,33 @@
       { key: "WestPath", type: "calllist", max: 8, def: "" },
     ] },
     { id: "digi", file: "Digipeating", fields: [
-      { key: "UIDigiCall", type: "calllist", max: 8, def: "WIDE1-1" },
-      { key: "UIFloodCall", type: "alias", def: "" },
-      { key: "UITraceCall", type: "alias", def: "" },
-      { key: "UIFLOODOptions", type: "int", min: 0, max: 15, def: 6 },
-      { key: "UITRACEOptions", type: "int", min: 0, max: 7, def: 2 },
+      { key: "UIDigiCall", type: "calllist", max: 8, def: "WIDE1-1", orig: "RELAY,WIDE,TRACE" },
+      { key: "UIFloodCall", type: "alias", def: "NOFLD", orig: "WIDE" },
+      { key: "UITraceCall", type: "alias", def: "NOTRC", orig: "TRACE" },
+      { key: "UIFLOODOptions", type: "int", min: 0, max: 15, def: 6, orig: 0 },
+      { key: "UITRACEOptions", type: "int", min: 0, max: 7, def: 2, orig: 0 },
       { key: "UIDIGICallSubstitution", type: "bool", def: 1 },
       { key: "BudList", type: "calllist", max: 8, def: "", wildcard: true },
       { key: "PreemptCalls", type: "calllist", max: 8, def: "" },
-      { key: "PreemptAdd", type: "call", def: "" },
-      { key: "PreemptedDigipeat", type: "bool", def: 0 },
-      { key: "DuplicateSuppression", type: "int", min: 0, max: 255, def: 30 },
+      { key: "PreemptAdd", type: "calllist", max: 8, def: "" },
+      // En el UIDIGI.TXT original la clave se escribe "PreeemptedDigipeat"; N8DEU usa esta forma. Se aceptan las dos al importar.
+      { key: "PreemptedDigipeat", type: "int", min: 0, max: 3, def: 0, aliases: ["PreeemptedDigipeat"] },
+      { key: "DuplicateSuppression", type: "int", min: 0, max: 180, def: 30, orig: 28 },
       { key: "LoopSuppression", type: "int", min: 0, max: 3, def: 3 },
-      { key: "HandleUISSID", type: "bool", def: 0 },
+      { key: "HandleUISSID", type: "bool", def: 0, orig: 0 },
       { key: "ReplyToQuery", type: "bool", def: 1 },
       { key: "UIPID", type: "select", options: [240, 0], def: 240 },
     ] },
     { id: "radio", file: "Radio / AX.25", fields: [
-      { key: "TxDelay", type: "int", min: 0, max: 255, def: 30 },
+      { key: "TxDelay", type: "int", min: 1, max: 255, def: 30, orig: 30 },
       { key: "FullDuplex", type: "bool", def: 0 },
-      { key: "PPersistance", type: "int", min: 0, max: 255, def: 255 },
-      { key: "SlotTime", type: "int", min: 0, max: 255, def: 1 },
-      { key: "Frack", type: "int", min: 1, max: 15, def: 5 },
-      { key: "Maxframe", type: "int", min: 1, max: 7, def: 4 },
-      { key: "Retry", type: "int", min: 0, max: 15, def: 10 },
-      { key: "RespTime", type: "int", min: 0, max: 255, def: 100 },
-      { key: "LinkCheck", type: "int", min: 0, max: 65535, def: 18000 },
+      { key: "PPersistance", type: "int", min: 1, max: 255, def: 255, orig: 64 },
+      { key: "SlotTime", type: "int", min: 1, max: 255, def: 1, orig: 10 },
+      { key: "Frack", type: "int", min: 1, max: 15, def: 5, orig: 5 },
+      { key: "Maxframe", type: "int", min: 1, max: 7, def: 4, orig: 4 },
+      { key: "Retry", type: "int", min: 0, max: 127, def: 10, orig: 10 },
+      { key: "RespTime", type: "int", min: 0, max: 6000, def: 100, orig: 100 },
+      { key: "LinkCheck", type: "int", min: 0, max: 65535, def: 18000, orig: 18000 },
     ] },
     { id: "beacons", file: "Beacons", fields: [
       { key: "Beacon1Interval", type: "int", min: 0, max: 65535, def: 600 },
@@ -80,13 +83,14 @@
     ] },
     { id: "system", file: "System", fields: [
       { key: "SysopPassword", type: "text", max: 80, def: "", secret: true },
-      { key: "UIMessage", type: "bool", def: 0, since: "1.9" },
-      { key: "UIOnly", type: "bool", def: 0, since: "1.9" },
+      // Existen desde 1.8 beta 7 (CHANGES.TXT). Original: 1 y 1.
+      { key: "UIMessage", type: "bool", def: 1, orig: 1 },
+      { key: "UIOnly", type: "bool", def: 1, orig: 1 },
     ] },
   ];
 
   const FIELDS = GROUPS.flatMap((g) => g.fields);
-  const FIELD_BY_KEY = Object.fromEntries(FIELDS.map((f) => [f.key.toLowerCase(), f]));
+  const FIELD_BY_KEY = Object.fromEntries(FIELDS.flatMap((f) => [f.key, ...(f.aliases || [])].map((k) => [k.toLowerCase(), f])));
   const field = (k) => FIELD_BY_KEY[k.toLowerCase()];
 
   function defaults() {
@@ -228,7 +232,16 @@
     { code: "/&", use: ["object"] },            // gateway HF
     { code: "/-", use: ["station", "object"] }, // casa
   ];
-  const TYPE_SYMBOL = { fillin: "1#", full: "/#" };
+  // Overlays de digipeater (symbols-new.txt): 1# fill-in WIDE1-1, L# WIDEn-N con límite de saltos, /# genérico.
+  const TYPE_SYMBOL = { fillin: "1#", full: "/#", fullTrap: "L#" };
+
+  // Alias que no coinciden con ninguna ruta real. Se escriben en lugar de dejar el campo vacío porque
+  // UIDGCFG conserva el valor del .BIN si el campo está en blanco (FAQ 1.2, N8DEU), y el UIDIGI.BIN
+  // original trae UIFloodCall = WIDE y UITraceCall = TRACE.
+  const NO_FLOOD = "NOFLD";
+  const NO_TRACE = "NOTRC";
+  // Rutas largas que un digi full "atrapa" (las repite una sola vez y corta la ruta), como hace N8DEU.
+  const TRAP_CALLS = ["WIDE7-7", "WIDE6-6", "WIDE5-5", "WIDE4-4"];
 
   // ---- PHG: tablas de la especificación APRS -----------------------------
   // P = d² W, H = 10·2^d pies sobre el terreno promedio, G = d dB, D = d·45° (0 = omni)
@@ -297,11 +310,16 @@
         enabled: true, lat: "", lon: "", symbol: "", comment: "", phg: emptyPhg(),
         path: "WIDE2-1", interval: 1800,
       },
+      trap: true, // solo digi full: atrapar WIDE4-4 a WIDE7-7
       extras: [defaultExtra("none"), defaultExtra("none")],
     };
   }
 
-  function stationSymbol(a) { return a.station.symbol || TYPE_SYMBOL[a.type]; }
+  function typeSymbol(a) {
+    if (a.type === "full") return a.trap === false ? TYPE_SYMBOL.full : TYPE_SYMBOL.fullTrap;
+    return TYPE_SYMBOL.fillin;
+  }
+  function stationSymbol(a) { return a.station.symbol || typeSymbol(a); }
 
   function stationText(a) {
     const s = a.station;
@@ -339,9 +357,10 @@
     v.DigipeaterAlias = "";
     v.BeaconDestination = "APNU3B"; // valor de UIDIGI 1.9 beta 3 según N8DEU
     // Esquema moderno WIDEn-N. Sin RELAY ni alias regionales (se pueden poner en modo experto).
-    v.UIDigiCall = "WIDE1-1";
-    v.UITraceCall = a.type === "full" ? "WIDE" : "";
-    v.UIFloodCall = "";
+    const full = a.type === "full";
+    v.UIDigiCall = ["WIDE1-1", ...(full && a.trap !== false ? TRAP_CALLS : [])].join(",");
+    v.UITraceCall = full ? "WIDE" : NO_TRACE;
+    v.UIFloodCall = NO_FLOOD;
     v.UITRACEOptions = 2;
     v.UIFLOODOptions = 6;
     v.InfoText = String(a.station.comment || "").slice(0, 80) || (call ? `UIDIGI ${call}` : "");
@@ -354,8 +373,15 @@
     slots.forEach((b, idx) => {
       const i = idx + 1;
       v[`Beacon${i}Offset`] = 0;
-      if (!b) { v[`Beacon${i}Interval`] = 0; v[`Beacon${i}Path`] = ""; v[`Beacon${i}Text`] = ""; return; }
-      // Se restan unos segundos por baliza para que no salgan todas juntas.
+      if (!b) {
+        // Baliza sin usar: intervalo 0. El texto no se deja vacío porque UIDGCFG conservaría el texto
+        // del .BIN original (una posición 0,0). Un estado corto es inofensivo si el firmware lo enviara.
+        v[`Beacon${i}Interval`] = 0; v[`Beacon${i}Path`] = "";
+        v[`Beacon${i}Text`] = (">UIDIGI " + call).trim();
+        return;
+      }
+      // Se restan 10 s por baliza para que no salgan juntas. No se usan los BeaconXOffset porque,
+      // según N8DEU, el firmware los suma al intervalo en cada ciclo en vez de desfasar el inicio.
       v[`Beacon${i}Interval`] = Math.max(60, Number(b.interval) - idx * 10);
       v[`Beacon${i}Path`] = b.path;
       v[`Beacon${i}Text`] = b.text;
@@ -363,9 +389,14 @@
     return v;
   }
 
+  // Slots 2 y 3 con ruta vacía: con el UIDIGI.BIN original quedarían con WIDE,WIDE y TRACE7-7.
+  function blankPathSlots(v) {
+    return [2, 3].filter((i) => normalize(field(`Beacon${i}Path`), v[`Beacon${i}Path`]) === "");
+  }
+
   const api = { GROUPS, FIELDS, field, defaults, normalize, validateField, validate, generate, parse,
     aprsLatLon, aprsPosition, SYMBOLS, TYPE_SYMBOL, PHG, CTCSS, DCS, phgCode, emptyPhg, repeaterName, repeaterComment,
-    defaultExtra, defaultAnswers, stationSymbol, stationText, extraText, buildConfig, setTranslator };
+    defaultExtra, defaultAnswers, typeSymbol, stationSymbol, NO_FLOOD, NO_TRACE, TRAP_CALLS, blankPathSlots, stationText, extraText, buildConfig, setTranslator };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.UIDIGI = api;
 })(typeof window !== "undefined" ? window : this);

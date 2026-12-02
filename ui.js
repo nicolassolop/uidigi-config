@@ -19,6 +19,7 @@
     const a = saved.answers;
     answers.type = a.type || answers.type;
     answers.call = a.call || "";
+    if (typeof a.trap === "boolean") answers.trap = a.trap;
     answers.station = Object.assign(answers.station, a.station, { phg: Object.assign(U.emptyPhg(), a.station && a.station.phg) });
     answers.extras = (a.extras || []).slice(0, 2).map((e) => Object.assign(U.defaultExtra(e.kind), e, { phg: Object.assign(U.emptyPhg(), e.phg) }));
     while (answers.extras.length < 2) answers.extras.push(U.defaultExtra("none"));
@@ -442,10 +443,14 @@
     const items = [];
     items.push([t("sum.type"), t("type." + answers.type)]);
     items.push([t("sum.call"), values.DigipeaterCallsign || "—"]);
-    const rep = String(values.UIDigiCall || "").split(",").filter(Boolean);
-    if (values.UITraceCall) rep.push(t("sum.trace", { a: values.UITraceCall }));
-    if (values.UIFloodCall) rep.push(t("sum.flood", { a: values.UIFloodCall }));
+    // Los alias de relleno (NOFLD/NOTRC) y los atrapados no son "lo que repite" el digi.
+    const digi = String(values.UIDigiCall || "").split(",").filter(Boolean);
+    const trapped = digi.filter((c) => U.TRAP_CALLS.includes(c));
+    const rep = digi.filter((c) => !trapped.includes(c));
+    if (values.UITraceCall && values.UITraceCall !== U.NO_TRACE) rep.push(t("sum.trace", { a: values.UITraceCall }));
+    if (values.UIFloodCall && values.UIFloodCall !== U.NO_FLOOD) rep.push(t("sum.flood", { a: values.UIFloodCall }));
     items.push([t("sum.repeats"), rep.join(", ") || "—"]);
+    if (trapped.length) items.push([t("sum.trap"), trapped.join(", ")]);
     const s = answers.station;
     items.push([t("sum.pos"), s.lat !== "" ? `${s.lat}, ${s.lon}` : "—"]);
     const kinds = ["station", ...answers.extras.map((e) => e.kind)];
@@ -492,6 +497,7 @@
     r.checked = r.value === answers.type;
     r.addEventListener("change", () => { answers.type = r.value; refresh(); });
   });
+  bind($("#a-trap"), answers, "trap");
   bind($("#a-call"), answers, "call");
   bind($("#a-comment"), answers.station, "comment");
   bind($("#st-enabled"), answers.station, "enabled");
@@ -546,6 +552,10 @@
     const st = $("#status");
     st.textContent = nW ? t("status.wizard") : nCfg ? t("status.cfg", { n: nCfg }) : t("status.ok");
     st.className = "msg " + (nW || nCfg ? "bad" : "ok");
+    const blank = U.blankPathSlots(values);
+    $("#binwarn").hidden = !blank.length;
+    $("#binwarn").innerHTML = blank.length ? t("binwarn", { list: blank.join(" " + t("and") + " ") }) : "";
+    $("#trap-wrap").hidden = answers.type !== "full";
     $("#download").disabled = !!(nW || nCfg);
     if (nCfg && step === LAST_STEP) $("#expert").open = true;
 

@@ -8,106 +8,179 @@
 
 ## Español
 
-Asistente web para crear el archivo de configuración de **UIDIGI**, el firmware de digipeater APRS para TNC-2. Usa el esquema moderno **WIDEn-N**.
+Asistente web para crear el archivo de configuración de **UIDIGI**, el firmware de digipeater APRS para TNC-2. Usa el esquema moderno **WIDEn-N** (New-N Paradigm).
 
 Respondés unas preguntas y descargás el `.txt` listo para procesar con el configurador de UIDIGI y grabar la EPROM. Todo corre en el navegador: no hay servidor y no se envía ningún dato de la configuración. La página está en español e inglés.
 
 ### ¿Qué es UIDIGI?
 
-UIDIGI es un firmware gratuito (con copyright) de Marco Savegnago, IW3FQG. Se graba en la EPROM de un TNC-2 y lo convierte en un digipeater APRS autónomo, sin computadora conectada. La última versión publicada es la **1.9 beta 3** (2004).
+UIDIGI es un firmware gratuito (con copyright) de Marco Savegnago, IW3FQG. Se graba en la EPROM de un TNC-2 y lo convierte en un digipeater APRS autónomo, sin computadora conectada. La última versión publicada es la **1.9 beta 3** (2004). Según su manual, se puede copiar libremente solo para uso de radioaficionados y sin fines de lucro. Este repositorio no incluye el firmware.
 
-**Equipos compatibles:** TNC-2 de TAPR o clones 100 % compatibles que tengan:
-- 32 KB de RAM;
-- reloj de 2,4576, 4,9152 o 9,8304 MHz.
+### Hardware
 
-La documentación nombra los **MFJ-1270, MFJ-1270B y MFJ-1274**. Los MFJ-1270C, MFJ-1274C y MFJ-1278 necesitan modificaciones.
+Requisitos del manual: TNC-2 o clon 100 % compatible (Z80) con **32 KB de RAM** y reloj de **2,4576, 4,9152 o 9,8304 MHz**.
+
+| Equipo | Estado | Fuente |
+|---|---|---|
+| TAPR TNC-2 | Probado por el autor | FAQ de UIDIGI 1.9b3, 3.1 |
+| Clon 100 % compatible TNC-2 | Probado por el autor | FAQ 3.1 |
+| Symek TNC2H | Probado por el autor | FAQ 3.1 |
+| MFJ-1270B | Reportado por usuarios | FAQ 3.1 |
+| MFJ-1270C | Reportado; necesita modificación (no detallada) | FAQ 3.1 |
+| PacComm Tiny-2 | Reportado por usuarios | FAQ 3.1 |
+| PacComm MicroPower-2 | Resultado mixto: una unidad funcionó y otra no | FAQ 3.1 y 3.6 |
+| MFJ-1270, MFJ-1274 | Nombrados en la web de IW3FQG, sin detalle | uidigi-e.htm |
+| MFJ-1274C, MFJ-1278, TNC-200 y otros clones | Sin confirmar | — |
+
+- **EPROM:** el TNC-2 direcciona 32 KB, una **27C256**. También sirve una 27C512 grabando la imagen en la mitad alta (8000h–FFFFh) (FAQ 3.2). La imagen mide 32 039 bytes; el programador completa el resto.
+- **Consola serie:** la pata 22 del SIO tiene que ir a masa (FAQ 3.5–3.7).
 
 ### Cómo funciona el asistente
 
 1. **Tipo de digipeater**
    - **Fill-in:** repite solo `WIDE1-1`.
-   - **Full:** repite `WIDE1-1` y `WIDEn-N`, e inserta su indicativo en la ruta.
-2. **Estación:** indicativo, símbolo del mapa (elegido de una galería con dibujos), comentario y PHG opcional. El PHG se elige con listas desplegables de potencia, altura y ganancia; la antena se asume omnidireccional.
+   - **Full:** repite `WIDE1-1` y `WIDEn-N` insertando su indicativo en la ruta. Opcionalmente corta las rutas `WIDE4-4` a `WIDE7-7` (las repite una vez y las termina), como recomienda N8DEU.
+2. **Estación:** indicativo, símbolo del mapa (galería con dibujos), comentario y PHG opcional. Por defecto el símbolo es `1#` para fill-in, `L#` para full con corte de rutas y `/#` para full sin corte.
 3. **Ubicación:** en un mapa de OpenStreetMap, buscando una dirección o con la ubicación del dispositivo.
 4. **Balizas:** hasta 3, todas opcionales.
    - **Baliza 1:** la posición del digi.
-   - **Balizas 2 y 3:** una repetidora de voz (objeto de frecuencia APRS, con desplegables de tono CTCSS/DCS y desplazamiento), otro objeto o un mensaje de estado. La repetidora y el objeto pueden tener su propia ubicación.
+   - **Balizas 2 y 3:** una repetidora de voz (objeto de frecuencia APRS), otro objeto o un mensaje de estado.
 5. **Descargar:** resumen, vista previa, descarga del `.txt` y guía de grabación.
 
-Cada opción tiene ayuda contextual. El **modo experto** muestra todos los parámetros, incluidos los que el asistente no usa (por ejemplo `UIFloodCall`), y permite importar un archivo existente.
+Cada opción tiene ayuda contextual. El **modo experto** muestra todos los parámetros, con el valor original del firmware cuando el recomendado es distinto, y permite importar un archivo existente (incluido el `UIDIGI.TXT` original).
+
+### Valores que usa el asistente
+
+| Parámetro | Asistente | Original 1.9b3 | Motivo |
+|---|---|---|---|
+| UIDigiCall | `WIDE1-1` (+ `WIDE7-7…WIDE4-4` en full con corte) | `RELAY,WIDE,TRACE` | New-N; corte de rutas largas según N8DEU |
+| UITraceCall / UITRACEOptions | full: `WIDE` / 2 | `TRACE` / 0 | Inserta el indicativo y marca `WIDEn*` (N8DEU) |
+| UIFloodCall | `NOFLD` | `WIDE` | Ver "Campos vacíos" |
+| UITraceCall en fill-in | `NOTRC` | `TRACE` | Ver "Campos vacíos" |
+| PPersistance / SlotTime | 255 / 1 | 64 / 10 | Equivale a DWAIT=0 (N8DEU, APRS SIG 2003) |
+| DuplicateSuppression | 30 | 28 | N8DEU |
+| UIOnly / UIMessage | 1 / 1 | 1 / 1 | Solo tramas UI |
+| BeaconXOffset | 0 | 0 | N8DEU observó que el firmware suma el offset al intervalo en cada ciclo. Las balizas se separan restando 10 s al intervalo. |
+
+### Campos vacíos: usá UIGOLD.BIN
+
+Si un campo queda vacío en el `.txt`, el configurador conserva el valor que ya trae el `.BIN` (FAQ 1.2, N8DEU). Comparando byte a byte, el `UIDIGI.BIN` original trae `WIDE,WIDE` en Beacon2Path, `TRACE7-7` en Beacon3Path, `WIDE` en UIFloodCall y `TRACE` en UITraceCall. Por eso:
+
+- el asistente escribe `NOFLD`/`NOTRC` (alias que no coinciden con ninguna ruta) en vez de dejarlos vacíos. Si no, un fill-in repetiría `WIDE2-2`;
+- las ranuras de baliza sin usar llevan intervalo 0 y un estado corto en lugar de texto vacío;
+- para balizas con ruta vacía (directas) conviene partir de [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin) de N8DEU: es el mismo firmware con esas dos rutas en blanco (difiere del original solo en 20 bytes).
 
 ### Cómo grabar la EPROM
 
-1. Descargá UIDIGI 1.9 beta 3 (`UIDG19B3.ZIP`) desde la [página de IW3FQG](https://www.ir3ip.net/iw3fqg/uidigi-e.htm). Según [N8DEU](https://www.qsl.net/n8deu/uidigi_eprom_settings.htm), conviene usar el configurador corregido `UIDFCFG32.EXE` (paquete UITOOLS32) o su imagen `UIGOLD.BIN`.
+1. Descargá UIDIGI 1.9 beta 3 (`UIDG19B3.ZIP`) desde la [página de IW3FQG](https://www.ir3ip.net/iw3fqg/uidigi-e.htm), y [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin) de N8DEU para usarlo en lugar de `UIDIGI.BIN`.
 2. Generá el `.txt` con esta página.
-3. Renombrá el `.BIN` y el `.TXT` con tu indicativo y ejecutá:
+3. Renombrá el `.BIN` y el `.TXT` con tu indicativo y ejecutá (en DOSBox si tu sistema no corre programas DOS):
    ```
    UIDGCFG LU1ABC.BIN LU1ABC.TXT
    ```
-   El configurador escribe la configuración dentro del `.BIN`.
-4. Grabá el `.BIN` en una EPROM del mismo tipo que la original del TNC (suele ser una 27C256) con un programador como TL866/T48 o Willem.
+   Según N8DEU, algunas copias de `UIDGCFG.EXE` 1.9b3 graban mal UIFLOODOptions y UITRACEOptions. UIGOLD.BIN no corrige eso; hace falta el configurador corregido `UIDFCFG32.EXE` (UITOOLS32).
+4. Grabá el `.BIN` en una 27C256 (o en la mitad alta de una 27C512) con un programador como TL866/T48 o Willem.
 5. Instalá el chip con el TNC apagado, respetando la orientación.
-6. Al encenderlo, el digi transmite una baliza y cada 60 minutos un ID `UIDIGI`. Verificalo en [aprs.fi](https://aprs.fi).
+6. Al encenderlo, el digi transmite una baliza, y cada 60 minutos un ID `UIDIGI`. Verificalo en [aprs.fi](https://aprs.fi).
 
 ### Formatos APRS generados
 
 | Baliza | Ejemplo |
 |---|---|
-| Posición del digi | `!3125.21S/06411.33W#PHG5460 Digi Cerro` |
+| Posición del digi | `!3125.20SL06411.28W#PHG5460 Cerro Uritorco` |
 | Repetidora | `;146.940  *111111z3121.00S/06430.00WrT088 -060 R40k Club` |
-| Otro objeto | `;IGATE-CBA*111111z3125.21SI06411.33W&IGate RX` |
-| Estado | `>Digi operativo 145.570` |
+| Otro objeto | `;IGATE-CBA*111111z3125.20SI06411.28W&IGate RX` |
+| Estado | `>Digi operativo 144.930` |
 
-El nombre del objeto de repetidora es la frecuencia completada con espacios hasta 9 caracteres ([freqspec](http://www.aprs.org/info/freqspec.txt)).
+El nombre del objeto de repetidora es la frecuencia completada con espacios hasta 9 caracteres ([freqspec](http://www.aprs.org/info/freqspec.txt)). El archivo sale en ASCII con fin de línea CRLF.
 
-El archivo sale en ASCII con fin de línea CRLF.
+### Tests
+
+- En el navegador: abrí `tests/index.html` (por ejemplo https://nicolassolop.github.io/uidigi-config/tests/).
+- Con Node 18 o posterior: `node --test tests/`.
+
+Cubren rangos, importación del `UIDIGI.TXT` original, ida y vuelta sin pérdida, formatos APRS y cuatro escenarios de referencia (`tests/fixtures/*.TXT`). Los escenarios se escribieron a mano según la documentación; **todavía no se compararon con la salida de `UIDGCFG.EXE`**.
 
 ### Advertencia
 
-Los formatos y valores siguen la documentación citada en Referencias. Antes de grabar la EPROM, verificá los valores con la documentación de tu equipo y de tu versión de firmware.
+Los valores siguen la documentación citada en Referencias. Lo que no está verificado (por ejemplo, que intervalo 0 desactive una baliza o la unidad de SlotTime) se indica en la ayuda. Antes de grabar la EPROM, revisá los valores con la documentación de tu equipo.
 
 ---
 
 ## English
 
-A web wizard to build the configuration file for **UIDIGI**, the APRS digipeater firmware for TNC-2. It uses the modern **WIDEn-N** scheme.
+A web wizard to build the configuration file for **UIDIGI**, the APRS digipeater firmware for TNC-2. It uses the modern **WIDEn-N** scheme (New-N Paradigm).
 
 Answer a few questions and download a `.txt` ready to be processed with the UIDIGI configuration tool and burned to EPROM. Everything runs in the browser: there is no server and no configuration data is sent anywhere. The page is available in Spanish and English.
 
 ### What is UIDIGI?
 
-UIDIGI is free (copyrighted) firmware by Marco Savegnago, IW3FQG. It is burned into the EPROM of a TNC-2 and turns it into a stand-alone APRS digipeater, with no computer attached. The latest published version is **1.9 beta 3** (2004).
+UIDIGI is free (copyrighted) firmware by Marco Savegnago, IW3FQG. It is burned into the EPROM of a TNC-2 and turns it into a stand-alone APRS digipeater, with no computer attached. The latest published version is **1.9 beta 3** (2004). According to its manual, it may be copied freely for amateur radio use only, with no profit involved. This repository does not include the firmware.
 
-**Compatible hardware:** TAPR TNC-2 or 100% compatible clones with:
-- 32 KB of RAM;
-- a 2.4576, 4.9152 or 9.8304 MHz clock.
+### Hardware
 
-The documentation names the **MFJ-1270, MFJ-1270B and MFJ-1274**. The MFJ-1270C, MFJ-1274C and MFJ-1278 need modifications.
+Manual requirements: a TNC-2 or 100% compatible clone (Z80) with **32 KB of RAM** and a **2.4576, 4.9152 or 9.8304 MHz** clock.
+
+| Unit | Status | Source |
+|---|---|---|
+| TAPR TNC-2 | Tested by the author | UIDIGI 1.9b3 FAQ, 3.1 |
+| 100% compatible TNC-2 clone | Tested by the author | FAQ 3.1 |
+| Symek TNC2H | Tested by the author | FAQ 3.1 |
+| MFJ-1270B | Reported by users | FAQ 3.1 |
+| MFJ-1270C | Reported; needs a modification (not described) | FAQ 3.1 |
+| PacComm Tiny-2 | Reported by users | FAQ 3.1 |
+| PacComm MicroPower-2 | Mixed: one unit worked, another did not | FAQ 3.1 and 3.6 |
+| MFJ-1270, MFJ-1274 | Named on the IW3FQG site, no details | uidigi-e.htm |
+| MFJ-1274C, MFJ-1278, TNC-200 and other clones | Unconfirmed | — |
+
+- **EPROM:** the TNC-2 addresses 32 KB, a **27C256**. A 27C512 also works with the image in the upper half (8000h–FFFFh) (FAQ 3.2). The image is 32,039 bytes; the programmer fills the rest.
+- **Serial console:** SIO pin 22 must be grounded (FAQ 3.5–3.7).
 
 ### How the wizard works
 
 1. **Digipeater type**
    - **Fill-in:** repeats only `WIDE1-1`.
-   - **Full:** repeats `WIDE1-1` and `WIDEn-N`, inserting its callsign into the path.
-2. **Station:** callsign, map symbol (picked from a gallery with pictures), comment and optional PHG. The PHG is set with power, height and gain dropdowns; the antenna is assumed to be omnidirectional.
+   - **Full:** repeats `WIDE1-1` and `WIDEn-N`, inserting its callsign into the path. Optionally cuts `WIDE4-4` to `WIDE7-7` paths (repeats them once and ends them), as recommended by N8DEU.
+2. **Station:** callsign, map symbol (gallery with pictures), comment and optional PHG. The default symbol is `1#` for fill-in, `L#` for full with path trapping and `/#` for full without it.
 3. **Location:** on an OpenStreetMap map, by searching for an address, or with the device's location.
 4. **Beacons:** up to 3, all optional.
    - **Beacon 1:** the digi's position.
-   - **Beacons 2 and 3:** a voice repeater (APRS frequency object, with CTCSS/DCS tone and offset dropdowns), another object or a status message. The repeater and the object can have their own location.
+   - **Beacons 2 and 3:** a voice repeater (APRS frequency object), another object or a status message.
 5. **Download:** summary, preview, `.txt` download and burning guide.
 
-Every option has contextual help. **Expert mode** shows every parameter, including those the wizard does not use (e.g. `UIFloodCall`), and can import an existing file.
+Every option has contextual help. **Expert mode** shows every parameter, with the original firmware value when the recommended one differs, and can import an existing file (including the original `UIDIGI.TXT`).
+
+### Values used by the wizard
+
+| Parameter | Wizard | Original 1.9b3 | Reason |
+|---|---|---|---|
+| UIDigiCall | `WIDE1-1` (+ `WIDE7-7…WIDE4-4` on full with trapping) | `RELAY,WIDE,TRACE` | New-N; long path trapping per N8DEU |
+| UITraceCall / UITRACEOptions | full: `WIDE` / 2 | `TRACE` / 0 | Inserts the callsign and flags `WIDEn*` (N8DEU) |
+| UIFloodCall | `NOFLD` | `WIDE` | See "Empty fields" |
+| UITraceCall on fill-in | `NOTRC` | `TRACE` | See "Empty fields" |
+| PPersistance / SlotTime | 255 / 1 | 64 / 10 | Equivalent to DWAIT=0 (N8DEU, APRS SIG 2003) |
+| DuplicateSuppression | 30 | 28 | N8DEU |
+| UIOnly / UIMessage | 1 / 1 | 1 / 1 | UI frames only |
+| BeaconXOffset | 0 | 0 | N8DEU observed that the firmware adds the offset to the interval on every cycle. Beacons are spaced by subtracting 10 s from the interval. |
+
+### Empty fields: use UIGOLD.BIN
+
+If a field is left empty in the `.txt`, the tool keeps the value already in the `.BIN` (FAQ 1.2, N8DEU). A byte-by-byte comparison shows the original `UIDIGI.BIN` has `WIDE,WIDE` in Beacon2Path, `TRACE7-7` in Beacon3Path, `WIDE` in UIFloodCall and `TRACE` in UITraceCall. Therefore:
+
+- the wizard writes `NOFLD`/`NOTRC` (aliases that match no path) instead of leaving them empty. Otherwise a fill-in would repeat `WIDE2-2`;
+- unused beacon slots get interval 0 and a short status instead of empty text;
+- for beacons with an empty (direct) path, start from N8DEU's [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin): the same firmware with those two paths blanked (it differs from the original in only 20 bytes).
 
 ### How to burn the EPROM
 
-1. Download UIDIGI 1.9 beta 3 (`UIDG19B3.ZIP`) from the [IW3FQG page](https://www.ir3ip.net/iw3fqg/uidigi-e.htm). According to [N8DEU](https://www.qsl.net/n8deu/uidigi_eprom_settings.htm), use the fixed `UIDFCFG32.EXE` tool (UITOOLS32 package) or his `UIGOLD.BIN` image.
+1. Download UIDIGI 1.9 beta 3 (`UIDG19B3.ZIP`) from the [IW3FQG page](https://www.ir3ip.net/iw3fqg/uidigi-e.htm), and N8DEU's [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin) to use instead of `UIDIGI.BIN`.
 2. Generate the `.txt` with this page.
-3. Rename the `.BIN` and the `.TXT` after your callsign and run:
+3. Rename the `.BIN` and the `.TXT` after your callsign and run (in DOSBox if your system cannot run DOS programs):
    ```
    UIDGCFG N0CALL.BIN N0CALL.TXT
    ```
-   The tool writes the configuration into the `.BIN`.
-4. Burn the `.BIN` into an EPROM of the same type as the TNC's original (usually a 27C256) with a programmer such as a TL866/T48 or Willem.
+   According to N8DEU, some copies of `UIDGCFG.EXE` 1.9b3 write UIFLOODOptions and UITRACEOptions wrong. UIGOLD.BIN does not fix that; you need the fixed `UIDFCFG32.EXE` tool (UITOOLS32).
+4. Burn the `.BIN` into a 27C256 (or the upper half of a 27C512) with a programmer such as a TL866/T48 or Willem.
 5. Install the chip with the TNC powered off, matching the orientation notch.
 6. At power-up the digi sends a beacon, and every 60 minutes a `UIDIGI` ID. Check it on [aprs.fi](https://aprs.fi).
 
@@ -115,18 +188,23 @@ Every option has contextual help. **Expert mode** shows every parameter, includi
 
 | Beacon | Example |
 |---|---|
-| Digi position | `!3125.21S/06411.33W#PHG5460 Hilltop digi` |
+| Digi position | `!3125.20SL06411.28W#PHG5460 Hilltop digi` |
 | Repeater | `;146.940  *111111z3121.00S/06430.00WrT088 -060 R40k Club` |
-| Other object | `;IGATE-NYC*111111z3125.21SI06411.33W&RX IGate` |
+| Other object | `;IGATE-NYC*111111z3125.20SI06411.28W&RX IGate` |
 | Status | `>Digi on air 144.390` |
 
-The repeater object name is the frequency padded with spaces to 9 characters ([freqspec](http://www.aprs.org/info/freqspec.txt)).
+The repeater object name is the frequency padded with spaces to 9 characters ([freqspec](http://www.aprs.org/info/freqspec.txt)). The file is written in ASCII with CRLF line endings.
 
-The file is written in ASCII with CRLF line endings.
+### Tests
+
+- In the browser: open `tests/index.html` (e.g. https://nicolassolop.github.io/uidigi-config/tests/).
+- With Node 18 or later: `node --test tests/`.
+
+They cover ranges, importing the original `UIDIGI.TXT`, lossless round trips, APRS formats and four reference scenarios (`tests/fixtures/*.TXT`). The scenarios were written by hand from the documentation; **they have not yet been compared with `UIDGCFG.EXE` output**.
 
 ### Disclaimer
 
-Formats and values follow the documentation listed in References. Before burning the EPROM, check the values against your hardware and firmware version documentation.
+Values follow the documentation listed in References. Anything unverified (e.g. whether interval 0 disables a beacon, or the SlotTime unit) is flagged in the help. Before burning the EPROM, check the values against your hardware documentation.
 
 ---
 
@@ -140,10 +218,12 @@ Formats and values follow the documentation listed in References. Before burning
 | `i18n.js` | Textos ES/EN / ES/EN texts |
 | `style.css` | Estilos / Styles |
 | `img/` | Símbolos APRS / APRS symbols |
+| `tests/` | Tests, escenarios y archivos de referencia / Tests, scenarios and reference files |
+| `CHANGELOG.md` | Cambios / Changes |
 
 ## Referencias / References
 
-- UIDIGI (IW3FQG): https://www.ir3ip.net/iw3fqg/uidigi-e.htm
+- UIDIGI 1.9 beta 3 (IW3FQG): https://www.ir3ip.net/iw3fqg/uidigi-e.htm — `UIDG19B3.ZIP`: `UIDIGI.TXT`, `UIDIGIE.DOC`, `FAQ.TXT`, `CHANGES.TXT`
 - N8DEU, UIDIGI 1.9 EPROM settings: https://www.qsl.net/n8deu/uidigi_eprom_settings.htm
 - VE3WGX, APRS Telemetry with UIDIGI: https://www.qsl.net/ve3wgx/APRS%20Telemetry%20with%20UIDIGI.htm
 - APRS frequency objects: http://www.aprs.org/info/freqspec.txt
@@ -153,6 +233,7 @@ Formats and values follow the documentation listed in References. Before burning
 
 - Dibujos de símbolos / Symbol graphics: [hessu/aprs-symbols](https://github.com/hessu/aprs-symbols) (Heikki Hannikainen OH7LZB and contributors).
 - Mapa / Map: [Leaflet](https://leafletjs.com/) + OpenStreetMap; búsqueda / search: Nominatim.
+- `tests/fixtures/UIDIGI-1.9b3-original.TXT`: archivo de configuración original de UIDIGI 1.9b3 © Marco Savegnago IW3FQG, incluido según su licencia (uso de radioaficionados, sin fines de lucro) / original UIDIGI 1.9b3 configuration file, included under its license (amateur radio use, non-profit).
 
 ## Licencia / License
 

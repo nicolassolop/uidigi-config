@@ -52,6 +52,10 @@
           <span data-i18n-html="type.full.desc"></span>
         </label>
       </div>
+      <div class="q trap-wrap" id="trap-wrap">
+        <label class="check"><input type="checkbox" id="a-trap"> <span data-i18n="trap.label"></span></label>
+        <small data-i18n-html="trap.help"></small>
+      </div>
     </section>
 
     <!-- PASO 2: estación -->
@@ -113,6 +117,7 @@
       <p class="hint" data-i18n="s5.help"></p>
       <ul id="summary" class="summary"></ul>
       <p id="status" class="msg"></p>
+      <p id="binwarn" class="msg warnbox" hidden></p>
       <div class="actions">
         <label><span data-i18n="filename"></span> <input id="filename" value="UIDIGI.TXT"></label>
         <button type="button" id="download" class="primary" data-i18n="download"></button>
