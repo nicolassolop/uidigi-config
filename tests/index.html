@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UIDIGI config — tests</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+  li.pass::marker { content: "✔ "; color: #1a7f37; } li.fail::marker { content: "✘ "; color: #c62828; }
+  pre { white-space: pre-wrap; background: #f6f8fa; padding: .5rem; font-size: 13px; }
+  #sum.ok { color: #1a7f37; } #sum.bad { color: #c62828; }
+</style>
+</head>
+<body>
+<h1>Tests de app.js</h1>
+<p>Corren en el navegador. En Node: <code>node --test tests/</code>.</p>
+<p id="sum">Corriendo…</p>
+<ol id="out"></ol>
+<script src="../app.js"></script>
+<script src="scenarios.js"></script>
+<script src="cases.js"></script>
+<script>
+(async () => {
+  const U = window.UIDIGI, S = window.UIDIGI_SCENARIOS;
+  const fixture = async (name) => {
+    const r = await fetch("fixtures/" + name, { cache: "no-store" });
+    if (!r.ok) throw new Error("No existe fixtures/" + name);
+    return new TextDecoder("latin1").decode(await r.arrayBuffer());
+  };
+  const show = (x) => JSON.stringify(x, null, 1);
+  const eq = (a, b, msg) => {
+    if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((msg ? msg + ": " : "") + "\nobtenido: " + show(a) + "\nesperado: " + show(b));
+  };
+  const ok = (v, msg) => { if (!v) throw new Error(msg || "falló"); };
+  let fails = 0;
+  const results = [];
+  for (const c of window.UIDIGI_TESTS) {
+    const li = document.createElement("li");
+    li.textContent = c.name;
+    try { await c.fn({ U, S, fixture, eq, ok }); li.className = "pass"; results.push([c.name, true]); }
+    catch (e) {
+      fails++; li.className = "fail"; results.push([c.name, false, String(e.message)]);
+      const pre = document.createElement("pre"); pre.textContent = e.message; li.append(pre);
+    }
+    document.getElementById("out").append(li);
+  }
+  const sum = document.getElementById("sum");
+  sum.textContent = fails ? `${fails} de ${results.length} tests fallaron.` : `Los ${results.length} tests pasaron.`;
+  sum.className = fails ? "bad" : "ok";
+  window.TEST_RESULTS = results;
+})();
+</script>
+</body>
+</html>
