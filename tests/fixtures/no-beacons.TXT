@@ -1,0 +1,66 @@
+/*
+ * UIDIGI Configuration source file
+ * UIDIGI 1.9 - generated with uidigi-config
+ */
+
+// ---- Identification ----
+DigipeaterCallsign     = LU3DEF-2
+DigipeaterAlias        =
+BeaconDestination      = APNU3B
+AuxDestination         = AUX
+
+// ---- Paths ----
+Beacon1Path            =
+Beacon2Path            =
+Beacon3Path            =
+AuxPath                =
+NorthPath              =
+SouthPath              =
+EastPath               =
+WestPath               =
+
+// ---- Digipeating ----
+UIDigiCall             = WIDE1-1
+UIFloodCall            = NOFLD
+UITraceCall            = NOTRC
+UIFLOODOptions         = 6
+UITRACEOptions         = 2
+UIDIGICallSubstitution = 1
+BudList                =
+PreemptCalls           =
+PreemptAdd             =
+PreemptedDigipeat      = 0
+DuplicateSuppression   = 30
+LoopSuppression        = 3
+HandleUISSID           = 0
+ReplyToQuery           = 1
+UIPID                  = 240
+
+// ---- Radio / AX.25 ----
+TxDelay                = 30
+FullDuplex             = 0
+PPersistance           = 255
+SlotTime               = 1
+Frack                  = 5
+Maxframe               = 4
+Retry                  = 10
+RespTime               = 100
+LinkCheck              = 18000
+
+// ---- Beacons ----
+Beacon1Interval        = 0
+Beacon2Interval        = 0
+Beacon3Interval        = 0
+Beacon1Offset          = 0
+Beacon2Offset          = 0
+Beacon3Offset          = 0
+AuxRate                = 0
+Beacon1Text            = >UIDIGI LU3DEF-2
+Beacon2Text            = >UIDIGI LU3DEF-2
+Beacon3Text            = >UIDIGI LU3DEF-2
+InfoText               = Digi Cordoba
+
+// ---- System ----
+SysopPassword          =
+UIMessage              = 1
+UIOnly                 = 1
