@@ -1,0 +1,43 @@
+# Fuentes y en qué se contradicen
+
+Fecha: 2026-12-02. Para cada fuente se indica la versión del firmware o del configurador a la que aplica. Las diferencias se clasifican así:
+
+- **Documentado:** lo escribió el autor u otra fuente.
+- **Observado:** alguien lo vio funcionando. Ninguna observación es propia: no hubo TNC-2 ni se ejecutó ningún configurador.
+- **Estático:** sale del desensamblado de UIDGCFG32.
+- **Hipótesis:** pendiente de validar.
+
+## Fuentes
+
+| Id | Fuente | Fecha | Aplica a | Qué aporta | Cuidado |
+|---|---|---|---|---|---|
+| MAN | `UIDIGIE.DOC`, manual en inglés | encabezado "1.9 BETA 3 (20040101)" | firmware 1.9b3; comandos de consola | Parámetros, rangos, "up to 8", uso de `UIDGCFG X.BIN X.TXT` | Partes de 1.7: dice `UITRFL (n=0,1)` y remite a CHANGES para lo nuevo |
+| TXT | `UIDIGI.TXT` de UIDG19B3.ZIP | 2004-01-09 | 1.9b3 | Claves y valores de ejemplo | Comentarios de UIFLOOD y UITRACE de 1.7; `PreeemptedDigipeat` mal escrita; no trae `DigipeaterEnable`; no es el origen del BIN de fábrica (M18) |
+| BIN | `UIDIGI.BIN` de UIDG19B3.ZIP | 2004-01-09 | 1.9b3 | La imagen de referencia | Su configuración difiere del TXT en 17 campos. Sus textos terminan en CR. |
+| CHG | `CHANGES.TXT` | 1.6 a 1.9b3 | cada versión indicada | Bits de UIFLOOD y UITRACE (1.8b6). Correcciones del UIDGCFG: alias < 6 caracteres, textos > 70 y rutas vacías que tomaban el valor de fábrica (1.8b1); `;` deja de ser comentario (1.8b2); `[` en textos; `UIOnly` no leído (1.8b9) | Describe el UIDGCFG de DOS de cada versión, no UIDGCFG32 |
+| FAQ | `FAQ.TXT` | revisiones de 2000-06 a 2000-12 | UIDIGI 1.7/1.8 y UIDGCFG de esa época | "Un valor en blanco usa el de fábrica" (1.2) | Anterior a la corrección de CHG 1.8b1 para rutas |
+| DOS | `UIDGCFG.EXE` de UIDG19B3.ZIP | 2004-01-09 | 1.9b3 | El configurador oficial | Comprimido con PKLite, **no analizado**. N8DEU: una versión temprana escribía mal UIFLOOD y UITRACE Options |
+| CFG32 | `UIDGCFG32.EXE`, paquete WA8LMF | compilado "Jun 20 2005" | 1.9b3 (firma `UIDIGI19`) | Análisis estático completo: [UIDGCFG32.md](UIDGCFG32.md) | No ejecutado. N8DEU lo llama "UIDFCFG32" y dice que corrige el error de Options |
+| N8DEU | Página de configuración New-N | 2005 en adelante | 1.9b3 en el aire | Prioridad de UIDigiCall, trapping, offsets, UIGOLD.BIN, opciones 6 y 2, 255 y 1 | Observaciones de campo de una persona; no describe el código |
+| N5IN | `Configuration-Source-File.txt` en el paquete WA8LMF | 2005 | 1.9b3, fill-in New-N | Valores de un digi real | Deja `UIFloodCall` vacío y usa UIFLOODOptions 4 |
+| SYM, FREQ | aprs.org | 2021, 2019 | APRS, no UIDIGI | Overlay `L#`; objetos de repetidora directos cada 10 min | — |
+
+## Diferencias entre fuentes
+
+| Tema | Lo que dice cada fuente | Clase | Qué hace la app |
+|---|---|---|---|
+| Bits de UIFLOODOptions | TXT y MAN (1.7): 1 = deshabilita. CHG 1.8b6: 1 repite n-0, 2 inserta indicativo, 4 marca n-0, 8 sustituye. N8DEU: 6. N5IN: 4. | Documentado; vale CHG para 1.9b3 | 6 (N8DEU) |
+| Bits de UITRACEOptions | TXT y MAN: versión 1.7. CHG 1.8b6: 1 repite, 2 marca n-0, 4 sustituye. N8DEU: 2. | Documentado | 2 |
+| Valor vacío | FAQ (2000): usa el de fábrica. CHG 1.8b1: una ruta vacía queda vacía. CFG32: depende del tipo (número → 0, ruta → caracteres en 0, texto → vacío, alias → copia el indicativo). | Documentado + estático; DOS 1.9b3 sin verificar | No escribe vacíos los tipos en los que vacío no significa "conservar" |
+| Rutas 2 y 3 en blanco | N8DEU: con UIDIGI.BIN no se pueden dejar en blanco ("artifacts") y creó UIGOLD.BIN. CFG32: pone en 0 los caracteres y deja los bytes de SSID. UIGOLD: entrada 1 entera en 0, SSID 0x60 en la entrada 2. | Observado (N8DEU) + estático; la causa es hipótesis (pregunta B) | Recomienda UIGOLD.BIN |
+| CR al final de los textos | BIN de fábrica: con CR. CFG32: no lo agrega. | Estático; DOS sin verificar (pregunta A) | No lo agrega |
+| Nombre de PreemptedDigipeat | TXT: `PreeemptedDigipeat`. CFG32 busca `PreemptedDigipeat` (la del TXT se ignora). | Estático | Escribe la correcta; al importar acepta las dos |
+| DigipeaterEnable | No está en el TXT. CFG32 la lee (0x328). CHG: parámetro 9 de PARMS. | Estático + documentado | La escribe (1) |
+| Orden UIDigiCall / UIFLOOD / UITRACE | Solo N8DEU: UIDigiCall primero. MAN no lo dice. | Observado (N8DEU) | Trapping en UIDigiCall |
+| BeaconOffset | CHG 1.8b1: desfase del inicio. N8DEU: se suma al intervalo en cada ciclo. | Contradicción documental | Offsets en 0; resta 10 s por baliza |
+| DuplicateSuppression | TXT 25, BIN 28, N8DEU 30 | Documentado | 30 |
+| PPersistance y SlotTime | MAN y TXT: 64 y 10. N8DEU y N5IN: 255 y 1. | Documentado | 255 y 1 |
+| Máximo de elementos en listas | MAN: 8. CFG32: ignora los que sobran sin aviso. | Documentado + estático | Máximo 8, validado |
+| Comentarios | CHG 1.8b2: `;` deja de ser comentario (DOS). CFG32: solo `//` y `/* */`, y solo en líneas propias. | Documentado + estático | Comentarios solo en líneas propias |
+| Contraseña | TXT: `defaultpassword`. BIN: cadena de ejemplo de 80 caracteres. | Documentado | No la escribe vacía; avisa que la del BIN es conocida |
+| Local preempt (método 7) | MAN: eliminado en 1.9B1 | Documentado | PreemptedDigipeat 0–3 |
