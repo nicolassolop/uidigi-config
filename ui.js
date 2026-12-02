@@ -108,11 +108,11 @@
       p: U.PHG.p.map((o) => [o.d, `${o.w} W`]),
       h: U.PHG.h.map((o) => [o.d, `${o.m} m (${o.ft} ft)`]),
       g: U.PHG.g.map((o) => [o.d, `${o.d} dB`]),
-      dir: U.PHG.dir.map((o) => [o.d, t("dir." + o.d)]),
     };
-    for (const k of ["p", "h", "g", "dir"]) {
+    // La dirección no se pregunta: casi todos los digis usan antenas omnidireccionales (D = 0).
+    for (const k of ["p", "h", "g"]) {
       const sel = $(`[data-phg="${k}"]`, node);
-      const none = k === "dir" ? "" : `<option value="">${t("phg.none")}</option>`;
+      const none = `<option value="">${t("phg.none")}</option>`;
       sel.innerHTML = none + opts[k].map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
       bind(sel, phg, k);
     }
@@ -232,8 +232,10 @@
           }
           if (k === "sameLoc") activateMaps();
           if (k === "offsetSel" && e.offsetSel !== "custom") e.offset = e.offsetSel;
+          if (k === "toneType") { e.toneVal = ""; fillToneOptions(node, e); }
         });
       });
+      fillToneOptions(node, e);
       if (e.kind !== "none") {
         symbolPicker($(".x-symbols", node), "object", () => e.symbol, (c) => (e.symbol = c));
         phgWidget($(".x-phg", node), e.phg);
@@ -242,6 +244,15 @@
       }
       box.append(node);
     });
+  }
+
+  // Desplegable del valor de tono: lista CTCSS (Hz) o códigos DCS según el tipo elegido.
+  function fillToneOptions(node, e) {
+    const sel = $('[data-x="toneVal"]', node);
+    const list = e.toneType === "D" ? U.DCS.map((c) => [c, "D" + c])
+      : U.CTCSS.map((hz) => [String(hz), `${hz.toFixed(1)} Hz → ${e.toneType || "T"}${String(Math.floor(hz)).padStart(3, "0")}`]);
+    sel.innerHTML = `<option value="">${t("rp.toneval.pick")}</option>` + list.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    sel.value = e.toneVal;
   }
 
   function updateExtras(errs) {
@@ -290,12 +301,8 @@
     }
     if (e.kind === "repeater") {
       if (!U.repeaterName(e)) return t("rp.freq.bad");
-      if (!/^[A-Za-z0-9-]{1,2}$/.test(e.suffix)) return t("rp.suffix.bad");
-      if (e.toneType === "T" || e.toneType === "C") {
-        const v = Number(e.toneVal);
-        if (!(v >= 60 && v < 260)) return t("rp.toneval.bad");
-      }
-      if (e.toneType === "D" && !/^[0-7]{3}$/.test(e.toneVal)) return t("rp.toneval.bad");
+      if (!/^[A-Za-z0-9\-_=!^@]{0,2}$/.test(e.suffix)) return t("rp.suffix.bad");
+      if ((e.toneType === "T" || e.toneType === "C" || e.toneType === "D") && !e.toneVal) return t("rp.toneval.bad");
       if (e.offsetSel === "custom") {
         const o = Number(e.offset);
         if (e.offset === "" || !Number.isInteger(o) || Math.abs(o) > 9990 || o % 10) return t("rp.offset.bad");

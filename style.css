@@ -119,3 +119,9 @@ footer { padding-bottom: 2rem; font-size: .85rem; }
 .x-loc-picker .map { height: 280px; }
 .loc { margin-top: .5rem; }
 .grid label.check { flex-direction: row; align-items: center; }
+details.about { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .6rem 1rem; margin: .5rem 0 1rem; max-width: 75ch; }
+details.about summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details.about p, details.about li { color: var(--text); }
+details.about li { margin: .4rem 0; }
+details.about a { color: var(--accent); }
+details.burn { max-width: none; margin-top: 1.25rem; }

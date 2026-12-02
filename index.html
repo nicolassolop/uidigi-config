@@ -19,6 +19,10 @@
     </label>
   </div>
   <p data-i18n-html="intro"></p>
+  <details class="about">
+    <summary data-i18n="about.title"></summary>
+    <div data-i18n-html="about.body"></div>
+  </details>
 </header>
 
 <nav class="steps" id="steps">
@@ -115,6 +119,11 @@
         <button type="button" id="copy" data-i18n="copy"></button>
       </div>
 
+      <details class="about burn" open>
+        <summary data-i18n="burn.title"></summary>
+        <div data-i18n-html="burn.body"></div>
+      </details>
+
       <details id="expert">
         <summary data-i18n="expert.summary"></summary>
         <p class="hint"><span data-i18n="expert.help"></span></p>
@@ -171,7 +180,6 @@
       <label><span data-i18n="phg.p"></span><select data-phg="p"></select><small data-i18n="phg.p.help"></small></label>
       <label><span data-i18n="phg.h"></span><select data-phg="h"></select><small data-i18n="phg.h.help"></small></label>
       <label><span data-i18n="phg.g"></span><select data-phg="g"></select><small data-i18n="phg.g.help"></small></label>
-      <label><span data-i18n="phg.dir"></span><select data-phg="dir"></select><small data-i18n="phg.dir.help"></small></label>
     </div>
     <strong class="phg-out counter"></strong>
   </div>
@@ -222,7 +230,7 @@
       <div class="x-repeater">
         <div class="grid">
           <label><span data-i18n="rp.freq"></span><input data-x="freq" type="number" step="0.005" min="100" max="999.995" placeholder="146.940"><small data-i18n="rp.freq.help"></small></label>
-          <label><span data-i18n="rp.suffix"></span><input data-x="suffix" maxlength="2" spellcheck="false"><small data-i18n="rp.suffix.help"></small></label>
+          <label><span data-i18n="rp.suffix"></span><input data-x="suffix" maxlength="2" placeholder="-A" spellcheck="false"><small data-i18n="rp.suffix.help"></small></label>
           <label><span data-i18n="rp.tone"></span>
             <select data-x="toneType" data-ctx="rp.tone.help.">
               <option value="" data-i18n="rp.tone."></option>
@@ -233,7 +241,7 @@
             </select>
             <small class="ctx"></small>
           </label>
-          <label class="x-toneval"><span data-i18n="rp.toneval"></span><input data-x="toneVal" spellcheck="false"><small class="toneval-help"></small></label>
+          <label class="x-toneval"><span data-i18n="rp.toneval"></span><select data-x="toneVal"></select><small class="toneval-help"></small></label>
           <label><span data-i18n="rp.offset"></span>
             <select data-x="offsetSel" data-ctx="rp.offset.help.">
               <option value="" data-i18n="rp.offset."></option>

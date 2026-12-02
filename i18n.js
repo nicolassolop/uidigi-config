@@ -50,7 +50,7 @@
 
     // PHG
     "phg.summary": "Datos de cobertura (PHG, opcional)",
-    "phg.help": "El código PHG indica potencia, altura y antena; los mapas APRS lo usan para dibujar el alcance estimado. Elegí el valor más cercano en cada lista.",
+    "phg.help": "El código PHG indica potencia, altura y antena; los mapas APRS lo usan para dibujar el alcance estimado. Elegí el valor más cercano en cada lista. Se asume antena omnidireccional.",
     "phg.none": "— sin indicar —",
     "phg.p": "Potencia", "phg.p.help": "Potencia de salida del transmisor.",
     "phg.h": "Altura sobre el terreno", "phg.h.help": "Altura de la antena sobre el terreno promedio que la rodea (no sobre el nivel del mar).",
@@ -99,8 +99,8 @@
 
     "rp.freq": "Frecuencia de salida (MHz)", "rp.freq.help": "La frecuencia que se escucha, por ejemplo 146.940. Es el nombre del objeto.",
     "rp.freq.bad": "Frecuencia inválida: debe estar entre 100 y 999.995 MHz (formato FFF.FFF).",
-    "rp.suffix": "Sufijo del nombre", "rp.suffix.help": "2 caracteres que completan el nombre de 9 (por ejemplo -R → 146.940-R). Sirven para distinguir dos objetos en la misma frecuencia.",
-    "rp.suffix.bad": "El sufijo debe tener 1 o 2 caracteres (letras, números o -).",
+    "rp.suffix": "Sufijo del nombre (opcional)", "rp.suffix.help": "Hasta 2 caracteres después de la frecuencia (por ejemplo -A → 146.940-A). En APRS cada objeto se identifica por su nombre: si dos digis anuncian 146.940 a secas, los mapas los mezclan como si fueran el mismo. El sufijo hace único el nombre. Si lo dejás vacío se completa con espacios.",
+    "rp.suffix.bad": "El sufijo admite hasta 2 caracteres: letras, números o - _ = ! ^ @.",
     "rp.tone": "Tono de acceso",
     "rp.tone.": "No indicar", "rp.tone.T": "Tono (T)", "rp.tone.C": "CTCSS (C)", "rp.tone.D": "DCS (D)", "rp.tone.off": "Sin tono (Toff)",
     "rp.tone.help.": "No se publica información de tono.",
@@ -108,8 +108,8 @@
     "rp.tone.help.C": "CTCSS: la repetidora también transmite el tono (podés usarlo como silenciador). 88.5 Hz → C088.",
     "rp.tone.help.D": "Código DCS de 3 dígitos, por ejemplo D023.",
     "rp.tone.help.off": "La repetidora no usa tono de acceso.",
-    "rp.toneval": "Valor del tono", "rp.toneval.hz": "En Hz, por ejemplo 88.5 (los decimales se descartan).", "rp.toneval.dcs": "Código DCS de 3 dígitos (0-7), por ejemplo 023.",
-    "rp.toneval.bad": "Valor de tono inválido.",
+    "rp.toneval": "Valor del tono", "rp.toneval.pick": "— elegí —", "rp.toneval.hz": "Tonos CTCSS estándar. Se publica sin decimales: 88.5 Hz → 088.", "rp.toneval.dcs": "Códigos DCS estándar.",
+    "rp.toneval.bad": "Elegí el valor del tono.",
     "rp.offset": "Desplazamiento",
     "rp.offset.": "No indicar (el estándar de la región)", "rp.offset.0": "Simplex (0)", "rp.offset.custom": "Otro…", "rp.offset.khz": "Desplazamiento en kHz",
     "rp.offset.help.": "Si no se indica, los equipos usan el desplazamiento estándar de la banda en tu región.",
@@ -164,6 +164,13 @@
     "group.ident": "Identificación", "group.paths": "Rutas (paths)", "group.digi": "Digipeating",
     "group.radio": "Radio / AX.25", "group.beacons": "Balizas", "group.system": "Sistema",
 
+
+    // Que es UIDIGI y como grabarlo
+    "about.title": "¿Qué es UIDIGI y en qué equipos funciona?",
+    "about.body": "<p><strong>UIDIGI</strong> es un firmware gratuito (con copyright) de Marco Savegnago, IW3FQG. Se graba en la EPROM de un TNC-2 y lo convierte en un digipeater APRS autónomo, sin computadora conectada. La última versión publicada es la <strong>1.9 beta 3</strong> (2004).</p><p><strong>Equipos compatibles:</strong> TNC-2 de TAPR o clones 100% compatibles que tengan <strong>32 KB de RAM</strong> y reloj de <strong>2,4576, 4,9152 o 9,8304 MHz</strong>. Modelos citados en la documentación: <strong>MFJ-1270, MFJ-1270B y MFJ-1274</strong>. Los MFJ-1270C, MFJ-1274C y MFJ-1278 necesitan modificaciones. Otros clones pueden funcionar si cumplen esos requisitos; confirmalo con la documentación de tu equipo.</p><p>Más información: <a href=\"https://www.ir3ip.net/iw3fqg/uidigi-e.htm\" target=\"_blank\" rel=\"noopener\">página de UIDIGI (IW3FQG)</a> · <a href=\"https://www.qsl.net/n8deu/uidigi_eprom_settings.htm\" target=\"_blank\" rel=\"noopener\">notas de N8DEU</a> · <a href=\"https://www.qsl.net/ve3wgx/APRS%20Telemetry%20with%20UIDIGI.htm\" target=\"_blank\" rel=\"noopener\">guía de VE3WGX</a>.</p>",
+    "burn.title": "Cómo grabar UIDIGI con este archivo (paso a paso)",
+    "burn.body": "<ol><li><strong>Descargá UIDIGI</strong> desde la <a href=\"https://www.ir3ip.net/iw3fqg/uidigi-e.htm\" target=\"_blank\" rel=\"noopener\">página de IW3FQG</a> (archivo <code>UIDG19B3.ZIP</code>, versión 1.9 beta 3). Trae la imagen <code>UIDIGI.BIN</code>, un archivo de configuración de ejemplo y el configurador. Según <a href=\"https://www.qsl.net/n8deu/uidigi_eprom_settings.htm\" target=\"_blank\" rel=\"noopener\">N8DEU</a>, el configurador original de la 1.9 beta 3 grababa mal UIFloodOptions y UITraceOptions: usá la versión corregida <code>UIDFCFG32.EXE</code> (paquete UITOOLS32) o la imagen <code>UIGOLD.BIN</code> que ofrece N8DEU.</li><li><strong>Descargá el .txt</strong> desde esta página y guardalo en la misma carpeta que el .BIN.</li><li><strong>Renombrá los dos archivos</strong> con tu indicativo, por ejemplo <code>LU1ABC.BIN</code> y <code>LU1ABC.TXT</code>. Trabajá sobre una copia y guardá el <code>UIDIGI.BIN</code> original.</li><li><strong>Ejecutá el configurador</strong> en una ventana de comandos (cmd en Windows; en Mac o Linux podés usar DOSBox si es la versión DOS):<br><code>UIDGCFG LU1ABC.BIN LU1ABC.TXT</code><br>Escribe tu configuración dentro de <code>LU1ABC.BIN</code>. Si no muestra advertencias, salió bien. Con <code>UIDFCFG32.EXE</code> cambia el nombre del programa; revisá su ayuda.</li><li><strong>Grabá la EPROM</strong> con un programador (por ejemplo TL866/T48 o Willem) cargando <code>LU1ABC.BIN</code>. Usá el mismo tipo de chip que trae tu TNC: en los TNC-2 suele ser una 27C256 de 32 KB, pero confirmalo mirando el chip original. Una EPROM con ventana se borra antes con luz ultravioleta; las OTP (sin ventana) se graban una sola vez.</li><li><strong>Instalá el chip</strong> con el TNC apagado: guardá la EPROM original, respetá la muesca de orientación y revisá que ninguna pata quede doblada. Verificá los puentes de velocidad del TNC (1200 bps para APRS en VHF).</li><li><strong>Probá:</strong> al encenderlo, el digi transmite una baliza, y cada 60 minutos envía un ID <code>UIDIGI</code>. Buscá tu indicativo en <a href=\"https://aprs.fi\" target=\"_blank\" rel=\"noopener\">aprs.fi</a> para confirmar que aparece y que repite paquetes.</li></ol><p class=\"hint\">Los pasos 1, 3, 4 y 7 salen del manual de UIDIGI y de las notas de N8DEU y VE3WGX. Los datos del programador y del chip son orientativos: revisá tu equipo.</p>",
+
     // Validación
     "v.required": "Obligatorio.",
     "v.badCall": "Indicativo inválido (1-6 letras/números y SSID opcional 0-15).",
@@ -181,7 +188,7 @@
     // Ayuda de cada parámetro (modo experto)
     "help.DigipeaterCallsign": "Indicativo del digipeater con SSID (p.ej. LU1ABC-1). Se recomienda SSID 1-15; evitar -12 y -15.",
     "help.DigipeaterAlias": "Alias adicional. En el esquema moderno se deja vacío (RELAY está obsoleto).",
-    "help.BeaconDestination": "Destino de las balizas. APNU19 identifica a UIDIGI 1.9.",
+    "help.BeaconDestination": "Destino de las balizas. APNU3B es el valor que usa UIDIGI 1.9 beta 3 (APNUxx identifica a UIDIGI).",
     "help.AuxDestination": "Destino de la baliza auxiliar.",
     "help.BeaconPath": "Ruta de la baliza {n}. Vacío = directa. Ej.: WIDE2-1.",
     "help.AuxPath": "Ruta de la baliza auxiliar. Vacío = directa.",
@@ -265,7 +272,7 @@
     "sym./-": "House", "symd./-": "House: fixed home station.",
 
     "phg.summary": "Coverage data (PHG, optional)",
-    "phg.help": "The PHG code states power, height and antenna; APRS maps use it to draw the estimated range. Pick the closest value in each list.",
+    "phg.help": "The PHG code states power, height and antenna; APRS maps use it to draw the estimated range. Pick the closest value in each list. An omnidirectional antenna is assumed.",
     "phg.none": "— not set —",
     "phg.p": "Power", "phg.p.help": "Transmitter output power.",
     "phg.h": "Height above terrain", "phg.h.help": "Antenna height above the average surrounding terrain (not above sea level).",
@@ -312,8 +319,8 @@
 
     "rp.freq": "Output frequency (MHz)", "rp.freq.help": "The frequency you listen on, e.g. 146.940. It becomes the object name.",
     "rp.freq.bad": "Invalid frequency: must be between 100 and 999.995 MHz (FFF.FFF format).",
-    "rp.suffix": "Name suffix", "rp.suffix.help": "2 characters completing the 9-character name (e.g. -R → 146.940-R). They tell apart two objects on the same frequency.",
-    "rp.suffix.bad": "The suffix must be 1 or 2 characters (letters, digits or -).",
+    "rp.suffix": "Name suffix (optional)", "rp.suffix.help": "Up to 2 characters after the frequency (e.g. -A → 146.940-A). In APRS each object is identified by its name: if two digis announce a bare 146.940, maps merge them as if they were the same. The suffix makes the name unique. If empty, it is padded with spaces.",
+    "rp.suffix.bad": "The suffix allows up to 2 characters: letters, digits or - _ = ! ^ @.",
     "rp.tone": "Access tone",
     "rp.tone.": "Not set", "rp.tone.T": "Tone (T)", "rp.tone.C": "CTCSS (C)", "rp.tone.D": "DCS (D)", "rp.tone.off": "No tone (Toff)",
     "rp.tone.help.": "No tone information is published.",
@@ -321,8 +328,8 @@
     "rp.tone.help.C": "CTCSS: the repeater also transmits the tone (usable as squelch). 88.5 Hz → C088.",
     "rp.tone.help.D": "3-digit DCS code, e.g. D023.",
     "rp.tone.help.off": "The repeater uses no access tone.",
-    "rp.toneval": "Tone value", "rp.toneval.hz": "In Hz, e.g. 88.5 (decimals are dropped).", "rp.toneval.dcs": "3-digit DCS code (0-7), e.g. 023.",
-    "rp.toneval.bad": "Invalid tone value.",
+    "rp.toneval": "Tone value", "rp.toneval.pick": "— choose —", "rp.toneval.hz": "Standard CTCSS tones. Published without decimals: 88.5 Hz → 088.", "rp.toneval.dcs": "Standard DCS codes.",
+    "rp.toneval.bad": "Choose the tone value.",
     "rp.offset": "Offset",
     "rp.offset.": "Not set (regional standard)", "rp.offset.0": "Simplex (0)", "rp.offset.custom": "Other…", "rp.offset.khz": "Offset in kHz",
     "rp.offset.help.": "If not set, radios use the standard offset for the band in your region.",
@@ -376,6 +383,12 @@
     "group.ident": "Identification", "group.paths": "Paths", "group.digi": "Digipeating",
     "group.radio": "Radio / AX.25", "group.beacons": "Beacons", "group.system": "System",
 
+
+    "about.title": "What is UIDIGI and which hardware does it run on?",
+    "about.body": "<p><strong>UIDIGI</strong> is free (copyrighted) firmware by Marco Savegnago, IW3FQG. It is burned into the EPROM of a TNC-2 and turns it into a stand-alone APRS digipeater, with no computer attached. The latest published version is <strong>1.9 beta 3</strong> (2004).</p><p><strong>Compatible hardware:</strong> TAPR TNC-2 or 100% compatible clones with <strong>32 KB of RAM</strong> and a <strong>2.4576, 4.9152 or 9.8304 MHz</strong> clock. Models named in the documentation: <strong>MFJ-1270, MFJ-1270B and MFJ-1274</strong>. The MFJ-1270C, MFJ-1274C and MFJ-1278 need modifications. Other clones may work if they meet these requirements; check your unit's documentation.</p><p>More information: <a href=\"https://www.ir3ip.net/iw3fqg/uidigi-e.htm\" target=\"_blank\" rel=\"noopener\">UIDIGI page (IW3FQG)</a> · <a href=\"https://www.qsl.net/n8deu/uidigi_eprom_settings.htm\" target=\"_blank\" rel=\"noopener\">N8DEU notes</a> · <a href=\"https://www.qsl.net/ve3wgx/APRS%20Telemetry%20with%20UIDIGI.htm\" target=\"_blank\" rel=\"noopener\">VE3WGX guide</a>.</p>",
+    "burn.title": "How to burn UIDIGI with this file (step by step)",
+    "burn.body": "<ol><li><strong>Download UIDIGI</strong> from the <a href=\"https://www.ir3ip.net/iw3fqg/uidigi-e.htm\" target=\"_blank\" rel=\"noopener\">IW3FQG page</a> (<code>UIDG19B3.ZIP</code>, version 1.9 beta 3). It includes the <code>UIDIGI.BIN</code> image, a sample configuration file and the configuration tool. According to <a href=\"https://www.qsl.net/n8deu/uidigi_eprom_settings.htm\" target=\"_blank\" rel=\"noopener\">N8DEU</a>, the original 1.9 beta 3 tool wrote UIFloodOptions and UITraceOptions incorrectly: use the fixed <code>UIDFCFG32.EXE</code> (UITOOLS32 package) or N8DEU's <code>UIGOLD.BIN</code> image.</li><li><strong>Download the .txt</strong> from this page and save it in the same folder as the .BIN.</li><li><strong>Rename both files</strong> after your callsign, e.g. <code>N0CALL.BIN</code> and <code>N0CALL.TXT</code>. Work on a copy and keep the original <code>UIDIGI.BIN</code>.</li><li><strong>Run the configuration tool</strong> from a command prompt (cmd on Windows; on Mac or Linux you can use DOSBox for the DOS version):<br><code>UIDGCFG N0CALL.BIN N0CALL.TXT</code><br>It writes your configuration into <code>N0CALL.BIN</code>. No warnings means it worked. With <code>UIDFCFG32.EXE</code> the program name differs; check its help.</li><li><strong>Burn the EPROM</strong> with a programmer (e.g. TL866/T48 or Willem) loading <code>N0CALL.BIN</code>. Use the same chip type your TNC came with: TNC-2s usually use a 32 KB 27C256, but check the original chip. A windowed EPROM must first be erased with UV light; OTP (windowless) parts can only be programmed once.</li><li><strong>Install the chip</strong> with the TNC powered off: keep the original EPROM, match the orientation notch and make sure no pin is bent. Check the TNC's speed jumpers (1200 bps for VHF APRS).</li><li><strong>Test it:</strong> at power-up the digi sends a beacon, and every 60 minutes it sends a <code>UIDIGI</code> ID. Look up your callsign on <a href=\"https://aprs.fi\" target=\"_blank\" rel=\"noopener\">aprs.fi</a> to confirm it shows up and digipeats packets.</li></ol><p class=\"hint\">Steps 1, 3, 4 and 7 come from the UIDIGI manual and the N8DEU and VE3WGX notes. Programmer and chip details are guidance only: check your hardware.</p>",
+
     "v.required": "Required.",
     "v.badCall": "Invalid callsign (1-6 letters/digits and optional SSID 0-15).",
     "v.badAlias": "Invalid alias: 1-5 letters/digits, no SSID.",
@@ -391,7 +404,7 @@
 
     "help.DigipeaterCallsign": "Digipeater callsign with SSID (e.g. N0CALL-1). SSID 1-15 recommended; avoid -12 and -15.",
     "help.DigipeaterAlias": "Extra alias. Leave empty in the modern scheme (RELAY is obsolete).",
-    "help.BeaconDestination": "Beacon destination. APNU19 identifies UIDIGI 1.9.",
+    "help.BeaconDestination": "Beacon destination. APNU3B is the value used by UIDIGI 1.9 beta 3 (APNUxx identifies UIDIGI).",
     "help.AuxDestination": "Auxiliary beacon destination.",
     "help.BeaconPath": "Path for beacon {n}. Empty = direct. E.g. WIDE2-1.",
     "help.AuxPath": "Auxiliary beacon path. Empty = direct.",
