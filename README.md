@@ -8,11 +8,7 @@ Respondés unas preguntas y descargás el `.txt` listo para procesar con el conf
 
 ## Uso
 
-Abrí la página publicada en GitHub Pages:
-
-```
-https://<tu-usuario>.github.io/uidigi-config/
-```
+Abrí la página publicada en GitHub Pages: **https://nicolassolop.github.io/uidigi-config/**
 
 ## Cómo funciona
 
