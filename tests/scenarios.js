@@ -36,6 +36,17 @@
         extra({ kind: "object", name: "IGATE-CBA", symbol: "I&", comment: "IGate RX", path: "WIDE2-1", interval: 1800 }),
         extra(),
       ] } },
+    // Archivo real generado con el perfil Full (tests/fixtures/user-full-LU9CNS-1.TXT, 2026-12-02).
+    // Ruta WIDE2-2 e intervalo 1800 del objeto de repetidora elegidos por el usuario (el asistente propone directo y 600 s).
+    { id: "full-lu9cns-1", desc: "Full con trapping, símbolo /# elegido, repetidora por WIDE2-2", answers: {
+      type: "full", call: "LU9CNS-1", trap: true,
+      station: station({ lat: -34.571667, lon: -58.465167, symbol: "/#", comment: "", phg: phg(5, 3, 4), path: "WIDE2-2", interval: 1800 }),
+      extras: [
+        extra({ kind: "repeater", symbol: "/r", freq: 146.805, toneType: "T", toneVal: 88.5, offsetSel: "-600", offset: -600,
+          range: 30, rangeUnit: "k", comment: "Repetidora VHF", sameLoc: false, lat: -34.560833, lon: -58.453167,
+          path: "WIDE2-2", interval: 1800 }),
+        extra(),
+      ] } },
     { id: "no-beacons", desc: "Fill-in sin balizas", answers: {
       type: "fillin", call: "LU3DEF-2", trap: true,
       station: station({ enabled: false }),

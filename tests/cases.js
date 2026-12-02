@@ -241,6 +241,57 @@
     ok(threw && !F.check(new Uint8Array(32039)).ok, "rechazada");
   });
 
+  // ---- Perfil Full: archivo real LU9CNS-1 -------------------------------------------
+  test("perfil Full: el archivo real LU9CNS-1 coincide con el asistente", async ({ U, S, fixture, eq }) => {
+    const { values, unknown } = U.parse(await fixture("user-full-LU9CNS-1.TXT"));
+    eq(unknown, []);
+    eq(U.validate(values), {});
+    const v = U.buildConfig(S.find((s) => s.id === "full-lu9cns-1").answers);
+    for (const f of U.FIELDS) eq(U.normalize(f, values[f.key]), U.normalize(f, v[f.key]), f.key);
+  });
+
+  test("perfil Full: valores verificados contra la documentación", async ({ U, fixture, eq, ok }) => {
+    const v = U.parse(await fixture("user-full-LU9CNS-1.TXT")).values;
+    // 1. UITRACE bit 1 = marca n-0 como repetido (CHANGES.TXT 1.8b6; N8DEU usa 2)
+    eq([v.UITraceCall, v.UITRACEOptions], ["WIDE", 2]);
+    // 2. Coincidencias exactas: WIDE1-1 y trapping WIDE7-7..WIDE4-4 (N8DEU)
+    eq(v.UIDigiCall, "WIDE1-1,WIDE7-7,WIDE6-6,WIDE5-5,WIDE4-4");
+    ok(v.UIDigiCall.split(",").length <= 8, "máximo 8");
+    // 3-4. UIFLOOD neutralizado; opciones 6 = bit 1 (inserta indicativo) + bit 2 (marca n-0)
+    eq([v.UIFloodCall, v.UIFLOODOptions], [U.NO_FLOOD, 6]);
+    eq(v.UIFLOODOptions & 1, 0); eq(v.UIFLOODOptions & 8, 0);
+    // 5. Acceso al canal según N8DEU (equivale a DWAIT=0)
+    eq([v.PPersistance, v.SlotTime], [255, 1]);
+    // 9. Baliza 3 deshabilitada
+    eq(v.Beacon3Interval, 0);
+    // 10. Claves que lee UIDGCFG32 (tabla de claves del ejecutable)
+    eq([v.DigipeaterEnable, v.PreemptedDigipeat], [1, 0]);
+  });
+
+  test("perfil Full: el TXT marca las balizas deshabilitadas", ({ U, S, ok }) => {
+    const txt = U.generate(U.buildConfig(S.find((s) => s.id === "full-lu9cns-1").answers));
+    ok(/\/\/ Beacon 3: disabled \(interval 0\)\r\nBeacon3Interval\s+= 0\r/.test(txt), "comentario antes del intervalo");
+    ok(!/disabled.*\r\nBeacon[12]Interval/.test(txt), "solo la 3");
+    const comments = txt.split("\r\n").filter((l) => l.startsWith("//"));
+    ok(!comments.some((l) => U.FIELDS.some((f) => l.toUpperCase().includes(f.key.toUpperCase()))), "ningún comentario contiene un nombre de clave");
+  });
+
+  test("perfil Full: overlay L# con trapping, /# elegido a mano en LU9CNS-1", ({ U, S, eq }) => {
+    const a = S.find((s) => s.id === "full-lu9cns-1").answers;
+    eq(U.typeSymbol(a), "L#");
+    eq(U.stationSymbol(a), "/#");
+  });
+
+  test("perfil Full: simulación sobre UIGOLD escribe los offsets esperados", async ({ U, F, fixture, eq }) => {
+    const txt = await fixture("UIGOLD-cfg.hex");
+    const seg = Uint8Array.from(txt.split(/\r?\n/).filter((l) => l && !l.startsWith("#")).join("").match(/../g), (x) => parseInt(x, 16));
+    const img = new Uint8Array(F.SIZE).fill(0xFF); img.set(seg, F.SIG_OFFSET);
+    const r = F.apply(img, U.parse(await fixture("user-full-LU9CNS-1.TXT")).values).image;
+    const u16 = (o) => r[o] | (r[o + 1] << 8);
+    eq([u16(0x328), u16(0x34C), u16(0x344), u16(0x346), u16(0x31A), u16(0x31C)], [1, 0, 6, 2, 255, 1]);
+    eq(F.decode(r).Beacon3Path, ""); // vacía: se conserva la de UIGOLD
+  });
+
   // ---- Escenarios de referencia ---------------------------------------------------
   test("los escenarios generan exactamente los archivos de referencia", async ({ U, S, fixture, eq }) => {
     for (const s of S) eq(U.generate(U.buildConfig(s.answers)), await fixture(s.id + ".TXT"), s.id);
