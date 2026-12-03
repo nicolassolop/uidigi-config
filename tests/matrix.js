@@ -14,7 +14,8 @@
  *            depende de algo que el análisis no puede asegurar
  *
  * Ejecutada con UIDGCFG32 real el 2026-12-03: los 18 casos coinciden con el simulador en imagen,
- * consola y código de salida (docs/verificacion/UIDGCFG32-2026-12-03.json). Falta el UIDGCFG de DOS.
+ * consola y código de salida (docs/verificacion/UIDGCFG32-2026-12-03.json). El UIDGCFG de DOS coincide
+ * en 14 casos; en M12, M16, M17 y M18 escribe UIFLOODOptions en UITRACEOptions (UIDGCFG-DOS-2026-12-03.json).
  */
 (function (root) {
   "use strict";
