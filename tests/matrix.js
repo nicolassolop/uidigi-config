@@ -13,7 +13,8 @@
  *   basis:   "estático" = deducido del código; "doc" = además lo dice una fuente; "hipótesis" =
  *            depende de algo que el análisis no puede asegurar
  *
- * Ninguna predicción se comprobó todavía ejecutando UIDGCFG32: ver docs/MATRIZ.md.
+ * Ejecutada con UIDGCFG32 real el 2026-12-03: los 18 casos coinciden con el simulador en imagen,
+ * consola y código de salida (docs/verificacion/UIDGCFG32-2026-12-03.json). Falta el UIDGCFG de DOS.
  */
 (function (root) {
   "use strict";
