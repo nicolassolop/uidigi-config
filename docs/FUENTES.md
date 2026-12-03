@@ -3,7 +3,7 @@
 Fecha: 2026-12-02. Para cada fuente se indica la versión del firmware o del configurador a la que aplica. Las diferencias se clasifican así:
 
 - **Documentado:** lo escribió el autor u otra fuente.
-- **Observado:** alguien lo vio funcionando. Ninguna observación es propia: no hubo TNC-2 ni se ejecutó ningún configurador.
+- **Observado:** alguien lo vio funcionando. La única observación propia es la ejecución de la matriz con UIDGCFG32 (2026-12-03, 18 de 18 idénticos). No hubo pruebas con un TNC-2.
 - **Estático:** sale del desensamblado de UIDGCFG32.
 - **Hipótesis:** pendiente de validar.
 
@@ -17,7 +17,7 @@ Fecha: 2026-12-02. Para cada fuente se indica la versión del firmware o del con
 | CHG | `CHANGES.TXT` | 1.6 a 1.9b3 | cada versión indicada | Bits de UIFLOOD y UITRACE (1.8b6). Correcciones del UIDGCFG: alias < 6 caracteres, textos > 70 y rutas vacías que tomaban el valor de fábrica (1.8b1); `;` deja de ser comentario (1.8b2); `[` en textos; `UIOnly` no leído (1.8b9) | Describe el UIDGCFG de DOS de cada versión, no UIDGCFG32 |
 | FAQ | `FAQ.TXT` | revisiones de 2000-06 a 2000-12 | UIDIGI 1.7/1.8 y UIDGCFG de esa época | "Un valor en blanco usa el de fábrica" (1.2) | Anterior a la corrección de CHG 1.8b1 para rutas |
 | DOS | `UIDGCFG.EXE` de UIDG19B3.ZIP | 2004-01-09 | 1.9b3 | El configurador oficial | Comprimido con PKLite, **no analizado**. N8DEU: una versión temprana escribía mal UIFLOOD y UITRACE Options |
-| CFG32 | `UIDGCFG32.EXE`, paquete WA8LMF | compilado "Jun 20 2005" | 1.9b3 (firma `UIDIGI19`) | Análisis estático completo: [UIDGCFG32.md](UIDGCFG32.md) | No ejecutado. N8DEU lo llama "UIDFCFG32" y dice que corrige el error de Options |
+| CFG32 | `UIDGCFG32.EXE`, paquete WA8LMF | compilado "Jun 20 2005" | 1.9b3 (firma `UIDIGI19`) | Análisis estático completo: [UIDGCFG32.md](UIDGCFG32.md). Matriz ejecutada: 18 de 18 idénticos a la simulación | Ejecutado solo en Windows con el BIN de fábrica. N8DEU lo llama "UIDFCFG32" y dice que corrige el error de Options |
 | N8DEU | Página de configuración New-N | 2005 en adelante | 1.9b3 en el aire | Prioridad de UIDigiCall, trapping, offsets, UIGOLD.BIN, opciones 6 y 2, 255 y 1 | Observaciones de campo de una persona; no describe el código |
 | N5IN | `Configuration-Source-File.txt` en el paquete WA8LMF | 2005 | 1.9b3, fill-in New-N | Valores de un digi real | Deja `UIFloodCall` vacío y usa UIFLOODOptions 4 |
 | SYM, FREQ | aprs.org | 2021, 2019 | APRS, no UIDIGI | Overlay `L#`; objetos de repetidora directos cada 10 min | — |
@@ -28,7 +28,7 @@ Fecha: 2026-12-02. Para cada fuente se indica la versión del firmware o del con
 |---|---|---|---|
 | Bits de UIFLOODOptions | TXT y MAN (1.7): 1 = deshabilita. CHG 1.8b6: 1 repite n-0, 2 inserta indicativo, 4 marca n-0, 8 sustituye. N8DEU: 6. N5IN: 4. | Documentado; vale CHG para 1.9b3 | 6 (N8DEU) |
 | Bits de UITRACEOptions | TXT y MAN: versión 1.7. CHG 1.8b6: 1 repite, 2 marca n-0, 4 sustituye. N8DEU: 2. | Documentado | 2 |
-| Valor vacío | FAQ (2000): usa el de fábrica. CHG 1.8b1: una ruta vacía queda vacía. CFG32: depende del tipo (número → 0, ruta → caracteres en 0, texto → vacío, alias → copia el indicativo). | Documentado + estático; DOS 1.9b3 sin verificar | No escribe vacíos los tipos en los que vacío no significa "conservar" |
+| Valor vacío | FAQ (2000): usa el de fábrica. CHG 1.8b1: una ruta vacía queda vacía. CFG32: depende del tipo (número → 0, ruta → caracteres en 0, texto → vacío, alias → copia el indicativo). | Documentado + observado (CFG32, matriz M03, M07, M08, M10); DOS 1.9b3 sin verificar | No escribe vacíos los tipos en los que vacío no significa "conservar" |
 | Rutas 2 y 3 en blanco | N8DEU: con UIDIGI.BIN no se pueden dejar en blanco ("artifacts") y creó UIGOLD.BIN. CFG32: pone en 0 los caracteres y deja los bytes de SSID. UIGOLD: entrada 1 entera en 0, SSID 0x60 en la entrada 2. | Observado (N8DEU) + estático; la causa es hipótesis (pregunta B) | Recomienda UIGOLD.BIN |
 | CR al final de los textos | BIN de fábrica: con CR. CFG32: no lo agrega. | Estático; DOS sin verificar (pregunta A) | No lo agrega |
 | Nombre de PreemptedDigipeat | TXT: `PreeemptedDigipeat`. CFG32 busca `PreemptedDigipeat` (la del TXT se ignora). | Estático | Escribe la correcta; al importar acepta las dos |

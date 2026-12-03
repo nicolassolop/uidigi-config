@@ -2,7 +2,11 @@
 
 Sirve para validar, byte a byte, que la simulación ([`uidgcfg.js`](../uidgcfg.js)) hace lo mismo que `UIDGCFG32.EXE`. También sirve para medir en qué difiere el `UIDGCFG.EXE` de DOS.
 
-**Estado:** las predicciones se escribieron a mano a partir del desensamblado y coinciden con la simulación en los 18 casos (test automático). **Ningún caso se ejecutó todavía con el programa real.** Hasta hacerlo, la app no ofrece descargar el BIN.
+**Estado:** las predicciones se escribieron a mano a partir del desensamblado y coinciden con la simulación en los 18 casos (test automático).
+
+**Resultado con el programa real (2026-12-03):** `UIDGCFG32.EXE` en Windows, sobre el `UIDIGI.BIN` de fábrica (SHA-256 verificado). **18 de 18 idénticos** en imagen, mensajes de consola y código de salida, incluido M11 (código 3, no escribe). Informe: [verificacion/UIDGCFG32-2026-12-03.json](verificacion/UIDGCFG32-2026-12-03.json). Todavía falta correrla con el UIDGCFG de DOS (`RUNDOS.BAT`).
+
+Antes de esa ejecución, la app no ofrece descargar el BIN.
 
 ## Casos
 
@@ -29,7 +33,7 @@ Archivos en [`tests/matrix/`](../tests/matrix/). Definición y predicciones en [
 | M17 | Tu archivo LU9CNS-1 de la versión 1.2.1 | Alias `LU9CNS` con aviso; contraseña vacía (primer byte 0) |
 | M18 | El `UIDIGI.TXT` original sobre el `UIDIGI.BIN` de fábrica | Cambian 17 campos: el BIN de fábrica no salió de ese TXT. `PreeemptedDigipeat` se ignora y el alias `UIDIGI` provoca el aviso. |
 
-Además, los tests comprueban sin ejecutar nada:
+Además, los tests automáticos comprueban:
 - Cada escenario de la app sobre UIDIGI.BIN y UIGOLD.BIN deja exactamente los valores pedidos, no toca nada fuera de 0x03B–0x4C4 y es idempotente.
 - El mismo .TXT sobre los dos BIN da la misma configuración y difiere en un solo byte (0x0D6).
 - Vaciar las rutas 2 y 3 de UIDIGI.BIN da UIGOLD.BIN salvo dos bytes de SSID (0x09D y 0x0D6).
@@ -39,7 +43,13 @@ Además, los tests comprueban sin ejecutar nada:
 No se redistribuye ningún programa ni firmware: se usan tus copias.
 
 1. Copiá a una carpeta:
-   - los archivos de `tests/matrix/` (M01–M18 y los `.BAT`);
+   - los archivos de `tests/matrix/` (M01–M18 y los `.BAT`). Sin los `Mxx.TXT`, `RUN32.BAT` no tiene casos que correr. Para bajarlos todos, en PowerShell, desde esa carpeta:
+
+     ```powershell
+     $u="https://raw.githubusercontent.com/nicolassolop/uidigi-config/main/tests/matrix"; 1..18 | % { $n="M{0:D2}.TXT" -f $_; Invoke-WebRequest "$u/$n" -OutFile $n }; "RUN32.BAT","RUNDOS.BAT" | % { Invoke-WebRequest "$u/$_" -OutFile $_ }; if (!(Test-Path M01.TXT)) { New-Item M01.TXT -ItemType File }
+     ```
+
+     Bajalos así o con "Download raw file". No los copies y pegues: M12 usa LF y M13 tiene un Ctrl-Z, y el portapapeles los altera.
    - `UIDIGI.BIN` **sin modificar** de `UIDG19B3.ZIP`;
    - `UIDGCFG32.EXE`.
 2. Ejecutá `RUN32.BAT`. Crea la carpeta `OUT32` con, para cada caso:

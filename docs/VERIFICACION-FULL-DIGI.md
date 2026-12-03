@@ -57,4 +57,4 @@ Desde la versión 1.3.0 esas claves no se escriben cuando están vacías, y UIDG
 ## Pendiente
 
 - Comprobación en el aire de los puntos 1, 2 y 8 con un TNC-2 y UIDIGI 1.9b3.
-- Ejecución de UIDGCFG32 para confirmar el punto 10 byte a byte.
+- ~~Ejecución de UIDGCFG32 para confirmar el punto 10 byte a byte.~~ Hecho el 2026-12-03: la matriz (incluidos M16, el perfil Full actual, y M17, tu archivo de la 1.2.1) dio idéntica a la simulación. Ver [MATRIZ.md](MATRIZ.md).

@@ -5,9 +5,9 @@ Fecha: 2026-12-02. Programa analizado: `UIDGCFG32.EXE` ("UIDGCFG32 1.9", compila
 ## Cómo se obtuvo
 
 - **Análisis estático:** desensamblado completo con `objdump`, sin ejecutar el programa. El código está compilado con MSVC, enlaza la biblioteca C de forma estática y solo importa KERNEL32. Cada regla de abajo indica la dirección de la rutina de la que sale.
-- **No se ejecutó** ni UIDGCFG32 ni el UIDGCFG de DOS. Por eso ninguna regla está "observada". La matriz de pruebas sirve para observarlas en Windows y compararlas byte a byte (ver [MATRIZ.md](MATRIZ.md)).
+- **Comprobación con el programa real (2026-12-03):** la matriz de 18 casos se ejecutó con UIDGCFG32 en Windows y la salida coincidió byte a byte con la simulación, incluidos los mensajes y los códigos de salida ([MATRIZ.md](MATRIZ.md), [informe](verificacion/UIDGCFG32-2026-12-03.json)). Las reglas que esos casos ejercitan pasan de "estático" a **observado**. El UIDGCFG de DOS todavía no se ejecutó.
 - **Niveles de evidencia** usados en este documento:
-  - **Estático:** sale del código. Es alta confianza, pero no está comprobado ejecutando el programa.
+  - **Estático:** sale del código. Donde lo cubre un caso de la matriz, además quedó observado (ver la tabla de MATRIZ.md).
   - **Doc:** además lo dice una fuente escrita.
   - **Hipótesis:** el código no alcanza para asegurarlo, por ejemplo cuando depende del firmware.
 
