@@ -85,11 +85,11 @@ Una clave **ausente** siempre conserva el valor del `.BIN`. Por eso:
 
 1. Descargá UIDIGI 1.9 beta 3 (`UIDG19B3.ZIP`) desde la [página de IW3FQG](https://www.ir3ip.net/iw3fqg/uidigi-e.htm), y [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin) de N8DEU para usarlo en lugar de `UIDIGI.BIN`.
 2. Generá el `.txt` con esta página.
-3. Renombrá el `.BIN` y el `.TXT` con tu indicativo y ejecutá (en DOSBox si tu sistema no corre programas DOS):
+3. Renombrá el `.BIN` y el `.TXT` con tu indicativo y ejecutá, en una ventana `cmd` de Windows, el configurador de Windows `UIDGCFG32.EXE` (2005, paquete UITOOLS32; también viene en [UIdigi-Eprom-Tools](http://wa8lmf.net/miscinfo/UIdigi-Eprom-Tools.exe) de WA8LMF; N8DEU lo llama "UIDFCFG32"):
    ```
-   UIDGCFG LU1ABC.BIN LU1ABC.TXT
+   UIDGCFG32 LU1ABC.BIN LU1ABC.TXT
    ```
-   Según N8DEU, algunas copias de `UIDGCFG.EXE` 1.9b3 (DOS) graban mal UIFLOODOptions y UITRACEOptions. UIGOLD.BIN no corrige eso. El configurador de Windows `UIDGCFG32.EXE` (2005, que N8DEU llama "UIDFCFG32"; viene en el paquete [UIdigi-Eprom-Tools](http://wa8lmf.net/miscinfo/UIdigi-Eprom-Tools.exe) de WA8LMF) guarda cada uno en su lugar (0x344 y 0x346), según el análisis de su código.
+   **No uses el `UIDGCFG.EXE` de DOS que trae UIDG19B3.ZIP.** Se probó con la matriz: escribe el valor de UIFLOODOptions también en UITRACEOptions, así que con el archivo de esta página quedaría 6 en vez de 2. N8DEU ya lo había reportado, y UIGOLD.BIN no lo corrige. UIDGCFG32 da exactamente lo que muestra la vista previa del paso 5.
 4. Grabá el `.BIN` en una 27C256 (o en la mitad alta de una 27C512) con un programador como TL866/T48 o Willem.
 5. Instalá el chip con el TNC apagado, respetando la orientación.
 6. Al encenderlo, el digi transmite una baliza, y cada 60 minutos un ID `UIDIGI`. Verificalo en [aprs.fi](https://aprs.fi).
@@ -128,7 +128,7 @@ Cubren:
 - perfiles de trapping, ida y vuelta sin pérdida y formatos APRS;
 - seis escenarios de referencia (`tests/fixtures/*.TXT`).
 
-La matriz se ejecutó con `UIDGCFG32.EXE` real: 18 de 18 idénticos. **Todavía no se ejecutó con el `UIDGCFG.EXE` de DOS.**
+La matriz se ejecutó con `UIDGCFG32.EXE` real: 18 de 18 idénticos. Con el `UIDGCFG.EXE` de DOS, 14 de 18: en los otros 4 graba UIFLOODOptions en UITRACEOptions ([docs/MATRIZ.md](docs/MATRIZ.md)).
 
 ### Advertencia
 
@@ -215,11 +215,11 @@ A **missing** key always keeps the `.BIN` value. Therefore:
 
 1. Download UIDIGI 1.9 beta 3 (`UIDG19B3.ZIP`) from the [IW3FQG page](https://www.ir3ip.net/iw3fqg/uidigi-e.htm), and N8DEU's [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin) to use instead of `UIDIGI.BIN`.
 2. Generate the `.txt` with this page.
-3. Rename the `.BIN` and the `.TXT` after your callsign and run (in DOSBox if your system cannot run DOS programs):
+3. Rename the `.BIN` and the `.TXT` after your callsign and, in a Windows `cmd` window, run the Windows tool `UIDGCFG32.EXE` (2005, UITOOLS32 package; also in WA8LMF's [UIdigi-Eprom-Tools](http://wa8lmf.net/miscinfo/UIdigi-Eprom-Tools.exe); N8DEU calls it "UIDFCFG32"):
    ```
-   UIDGCFG N0CALL.BIN N0CALL.TXT
+   UIDGCFG32 N0CALL.BIN N0CALL.TXT
    ```
-   According to N8DEU, some copies of `UIDGCFG.EXE` 1.9b3 (DOS) write UIFLOODOptions and UITRACEOptions wrong. UIGOLD.BIN does not fix that. The Windows tool `UIDGCFG32.EXE` (2005, called "UIDFCFG32" by N8DEU; it ships in WA8LMF's [UIdigi-Eprom-Tools](http://wa8lmf.net/miscinfo/UIdigi-Eprom-Tools.exe) package) stores each one in its own place (0x344 and 0x346), according to an analysis of its code.
+   **Do not use the DOS `UIDGCFG.EXE` from UIDG19B3.ZIP.** The test matrix showed it writes the UIFLOODOptions value into UITRACEOptions too, so with this page's file you would get 6 instead of 2. N8DEU had reported this, and UIGOLD.BIN does not fix it. UIDGCFG32 produces exactly what the step 5 preview shows.
 4. Burn the `.BIN` into a 27C256 (or the upper half of a 27C512) with a programmer such as a TL866/T48 or Willem.
 5. Install the chip with the TNC powered off, matching the orientation notch.
 6. At power-up the digi sends a beacon, and every 60 minutes a `UIDIGI` ID. Check it on [aprs.fi](https://aprs.fi).
@@ -258,7 +258,7 @@ They cover:
 - trapping profiles, lossless round trips and APRS formats;
 - six reference scenarios (`tests/fixtures/*.TXT`).
 
-The matrix was run with the real `UIDGCFG32.EXE`: 18 of 18 identical. **It has not been run with the DOS `UIDGCFG.EXE` yet.**
+The matrix was run with the real `UIDGCFG32.EXE`: 18 of 18 identical. With the DOS `UIDGCFG.EXE`, 14 of 18: in the other 4 it writes UIFLOODOptions into UITRACEOptions ([docs/MATRIZ.md](docs/MATRIZ.md)).
 
 ### Disclaimer
 

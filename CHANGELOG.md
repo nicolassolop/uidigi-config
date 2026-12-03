@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/). / Format based on Keep a Changelog.
 
+## [1.3.2] - 2026-12-03
+
+### Verificado / Verified
+- **El `UIDGCFG.EXE` de DOS (UIDG19B3.ZIP) graba mal UITRACEOptions:** escribe ahí el valor de UIFLOODOptions. La matriz en DOSBox dio 14 de 18 casos idénticos a UIDGCFG32; los otros 4 difieren solo en ese byte (0x346). En lo demás (vacíos, comentarios, CR, Ctrl-Z, LF) se comporta igual. Informe en `docs/verificacion/UIDGCFG-DOS-2026-12-03.json`. / The DOS `UIDGCFG.EXE` writes the UIFLOODOptions value into UITRACEOptions; otherwise it matches UIDGCFG32 (14 of 18 cases identical).
+
+### Cambiado / Changed
+- Las instrucciones de grabación (app y README) indican usar `UIDGCFG32.EXE` y no el UIDGCFG de DOS. Corregida también la explicación de las rutas vacías en esas instrucciones. / Burn instructions now use `UIDGCFG32.EXE`, not the DOS tool.
+
 ## [1.3.1] - 2026-12-03
 
 ### Verificado / Verified
