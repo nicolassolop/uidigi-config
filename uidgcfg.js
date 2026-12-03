@@ -2,8 +2,9 @@
  * Simulación de UIDGCFG32.EXE (UIDGCFG32 1.9, "Jun 20 2005", paquete WA8LMF) a partir del texto del .TXT.
  *
  * Reproduce, instrucción por instrucción, lo que hace el programa según el análisis estático
- * de su código (desensamblado; el programa NO se ejecutó). Cada regla indica la dirección
- * de la rutina de la que sale. Ver docs/UIDGCFG32.md.
+ * de su código (desensamblado). Cada regla indica la dirección de la rutina de la que sale.
+ * Comparada byte a byte con el programa real en Windows: 18 de 18 casos idénticos (2026-12-03,
+ * docs/verificacion/). Ver docs/UIDGCFG32.md.
  *
  * simulate(bin, txt) -> {
  *   exitCode,   // 0 escribió el BIN; 1 firma; 3 error en una ruta (no escribe nada)

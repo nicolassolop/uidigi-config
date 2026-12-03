@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/). / Format based on Keep a Changelog.
 
+## [1.3.1] - 2026-12-03
+
+### Verificado / Verified
+- **La simulación coincide byte a byte con `UIDGCFG32.EXE` real.** La matriz de 18 casos, ejecutada en Windows sobre el `UIDIGI.BIN` de fábrica, dio idéntica en imagen, mensajes y códigos de salida. Informe en `docs/verificacion/UIDGCFG32-2026-12-03.json`. / The simulation matches the real `UIDGCFG32.EXE` byte by byte in all 18 matrix cases.
+- La descarga del BIN sigue deshabilitada: faltan pruebas del firmware en un TNC-2. / BIN download stays disabled pending firmware tests on a TNC-2.
+
+### Corregido / Fixed
+- `RUN32.BAT` y `RUNDOS.BAT` avisan si faltan los casos `Mxx.TXT` (antes terminaban sin hacer nada). `RUN32.BAT` muestra cada caso. / The batch runners report missing case files.
+- `docs/MATRIZ.md`: cómo bajar todos los casos juntos. / How to download all cases at once.
+
 ## [1.3.0] - 2026-12-02
 
 Ingeniería inversa completa de `UIDGCFG32.EXE` (desensamblado, sin ejecutarlo) y simulación fiel en JavaScript. Detalle en `docs/UIDGCFG32.md`, `docs/MATRIZ.md` y `docs/FUENTES.md`.
@@ -21,7 +31,7 @@ Full reverse engineering of `UIDGCFG32.EXE` (disassembled, not run) and a faithf
 - Al importar, aviso de claves ausentes en el archivo. / Import lists missing keys.
 
 ### Pendiente / Pending
-- Ejecutar la matriz con UIDGCFG32 y con el UIDGCFG de DOS. La descarga del BIN sigue deshabilitada. / Run the matrix with the real tools; BIN download stays disabled.
+- Ejecutar la matriz con UIDGCFG32 y con el UIDGCFG de DOS. La descarga del BIN sigue deshabilitada. / Run the matrix with the real tools; BIN download stays disabled. (UIDGCFG32: hecho en 1.3.1 / done in 1.3.1.)
 
 ## [1.2.1] - 2026-12-02
 

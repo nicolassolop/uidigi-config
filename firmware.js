@@ -1,8 +1,8 @@
 /*
  * Imagen UIDIGI 1.9 beta 3 (.BIN): verificación y lectura de la configuración.
  * La escritura (qué haría UIDGCFG32 con un .TXT) está en uidgcfg.js.
- * NO genera archivos para grabar: el resultado todavía no se comparó byte a byte con la salida
- * real de UIDGCFG32 (ver docs/UIDGCFG32.md).
+ * NO genera archivos para grabar. La simulación coincide byte a byte con UIDGCFG32 real en los 18
+ * casos de la matriz (2026-12-03), pero faltan pruebas del firmware en un TNC-2 (docs/UIDGCFG32.md).
  *
  * Mapa de la configuración: obtenido por análisis estático de UIDGCFG32.EXE (2005-06-20,
  * paquete WA8LMF) y comprobado decodificando UIDIGI.BIN (UIDG19B3.ZIP) y UIGOLD.BIN.

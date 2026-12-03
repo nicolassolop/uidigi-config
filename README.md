@@ -109,7 +109,7 @@ El nombre del objeto de repetidora es la frecuencia completada con espacios hast
 
 En el paso 5 podés elegir tu `UIDIGI.BIN` o `UIGOLD.BIN`. Se lee solo en el navegador y se comprueba tamaño (32 039 bytes), firma `UIDIGI19` en 0x03B y SHA-256 (reconoce UIDIGI.BIN 1.9b3 y UIGOLD.BIN). Después simula lo que haría `UIDGCFG32.EXE` con el `.TXT` que descargás: muestra los bytes que cambian campo por campo, los mensajes del programa y garantiza que nada fuera de 0x03B–0x4C4 se toca.
 
-La simulación ([`uidgcfg.js`](uidgcfg.js)) reproduce el código de UIDGCFG32 según su desensamblado ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) y es determinista. **Todavía no se comparó byte a byte con la salida real del programa, así que no se ofrece descargar el BIN.** Para hacer esa comparación hay una matriz de 18 casos y una página de verificación ([docs/MATRIZ.md](docs/MATRIZ.md), [`tools/verify.html`](tools/verify.html)). Las fuentes y sus contradicciones, por versión, están en [docs/FUENTES.md](docs/FUENTES.md).
+La simulación ([`uidgcfg.js`](uidgcfg.js)) reproduce el código de UIDGCFG32 según su desensamblado ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) y es determinista. **El 2026-12-03 se comparó byte a byte con el `UIDGCFG32.EXE` real en Windows: los 18 casos de la matriz dieron idénticos** (imagen, mensajes y código de salida; informe en [docs/verificacion/UIDGCFG32-2026-12-03.json](docs/verificacion/UIDGCFG32-2026-12-03.json)). La matriz incluye el perfil Full que genera la app (M16). Para repetir la comparación: [docs/MATRIZ.md](docs/MATRIZ.md) y [`tools/verify.html`](tools/verify.html). La descarga del BIN sigue deshabilitada: falta confirmar en un TNC-2 cómo trata el firmware los restos de una ruta vaciada, los textos sin CR y la contraseña vacía (preguntas B–D de [docs/UIDGCFG32.md](docs/UIDGCFG32.md)). Las fuentes y sus contradicciones, por versión, están en [docs/FUENTES.md](docs/FUENTES.md).
 
 ### Verificación del perfil Full
 
@@ -128,7 +128,7 @@ Cubren:
 - perfiles de trapping, ida y vuelta sin pérdida y formatos APRS;
 - seis escenarios de referencia (`tests/fixtures/*.TXT`).
 
-**Todavía no se compararon con la salida real de `UIDGCFG32.EXE` ni de `UIDGCFG.EXE`.**
+La matriz se ejecutó con `UIDGCFG32.EXE` real: 18 de 18 idénticos. **Todavía no se ejecutó con el `UIDGCFG.EXE` de DOS.**
 
 ### Advertencia
 
@@ -239,7 +239,7 @@ The repeater object name is the frequency padded with spaces to 9 characters ([f
 
 In step 5 you can pick your `UIDIGI.BIN` or `UIGOLD.BIN`. It is read only in the browser; size (32,039 bytes), the `UIDIGI19` signature at 0x03B and SHA-256 are checked (UIDIGI.BIN 1.9b3 and UIGOLD.BIN are recognized). It then simulates what `UIDGCFG32.EXE` would do with the `.TXT` you download: it lists the bytes that change field by field and the program messages, and guarantees nothing outside 0x03B–0x4C4 is touched.
 
-The simulation ([`uidgcfg.js`](uidgcfg.js)) follows UIDGCFG32's code according to its disassembly ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) and is deterministic. **It has not been compared byte by byte with the real program output yet, so the BIN is not offered for download.** For that comparison there is an 18-case matrix and a verification page ([docs/MATRIZ.md](docs/MATRIZ.md), [`tools/verify.html`](tools/verify.html)). Sources and their contradictions, by version, are in [docs/FUENTES.md](docs/FUENTES.md).
+The simulation ([`uidgcfg.js`](uidgcfg.js)) follows UIDGCFG32's code according to its disassembly ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) and is deterministic. **On 2026-12-03 it was compared byte by byte with the real `UIDGCFG32.EXE` on Windows: all 18 matrix cases were identical** (image, messages and exit code; report in [docs/verificacion/UIDGCFG32-2026-12-03.json](docs/verificacion/UIDGCFG32-2026-12-03.json)). The matrix includes the Full profile the app generates (M16). To repeat the comparison: [docs/MATRIZ.md](docs/MATRIZ.md) and [`tools/verify.html`](tools/verify.html). BIN download stays disabled: it is still unconfirmed on a TNC-2 how the firmware handles the leftovers of a cleared path, texts without CR and an empty password (questions B–D in [docs/UIDGCFG32.md](docs/UIDGCFG32.md)). Sources and their contradictions, by version, are in [docs/FUENTES.md](docs/FUENTES.md).
 
 ### Full profile check
 
@@ -258,7 +258,7 @@ They cover:
 - trapping profiles, lossless round trips and APRS formats;
 - six reference scenarios (`tests/fixtures/*.TXT`).
 
-**They have not yet been compared with real `UIDGCFG32.EXE` or `UIDGCFG.EXE` output.**
+The matrix was run with the real `UIDGCFG32.EXE`: 18 of 18 identical. **It has not been run with the DOS `UIDGCFG.EXE` yet.**
 
 ### Disclaimer
 
