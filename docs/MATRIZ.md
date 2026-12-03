@@ -4,7 +4,11 @@ Sirve para validar, byte a byte, que la simulación ([`uidgcfg.js`](../uidgcfg.j
 
 **Estado:** las predicciones se escribieron a mano a partir del desensamblado y coinciden con la simulación en los 18 casos (test automático).
 
-**Resultado con el programa real (2026-12-03):** `UIDGCFG32.EXE` en Windows, sobre el `UIDIGI.BIN` de fábrica (SHA-256 verificado). **18 de 18 idénticos** en imagen, mensajes de consola y código de salida, incluido M11 (código 3, no escribe). Informe: [verificacion/UIDGCFG32-2026-12-03.json](verificacion/UIDGCFG32-2026-12-03.json). Todavía falta correrla con el UIDGCFG de DOS (`RUNDOS.BAT`).
+**Resultado con el programa real (2026-12-03):** `UIDGCFG32.EXE` en Windows, sobre el `UIDIGI.BIN` de fábrica (SHA-256 verificado). **18 de 18 idénticos** en imagen, mensajes de consola y código de salida, incluido M11 (código 3, no escribe). Informe: [verificacion/UIDGCFG32-2026-12-03.json](verificacion/UIDGCFG32-2026-12-03.json). 
+
+**Resultado con el UIDGCFG de DOS (2026-12-03):** `UIDGCFG.EXE` de UIDG19B3.ZIP (11 492 bytes) en DOSBox, sobre el mismo BIN. **14 de 18 idénticos a UIDGCFG32.** M12, M16, M17 y M18 difieren en un solo byte, 0x346 (UITRACEOptions): **el programa de DOS escribe ahí el valor de UIFLOODOptions** (6 en vez de 2 en M12, M16 y M17; 1 en vez de 0 en M18). Los otros 14 casos no tienen líneas de Options. La consola difiere en todos porque es otro programa, y el código de salida no se registra. Informe: [verificacion/UIDGCFG-DOS-2026-12-03.json](verificacion/UIDGCFG-DOS-2026-12-03.json).
+
+Lo que confirma para el UIDGCFG de DOS 1.9b3: trata igual que UIDGCFG32 los valores vacíos (M03, M07, M08, M09, M10), los comentarios (M02, M06), Ctrl-Z, las líneas largas, LF y la ruta con solo comas (M11, no escribe). Tampoco agrega CR a los textos (M07). **No sirve para el perfil que genera la app:** UITRACEOptions quedaría con el valor de UIFLOODOptions. Coincide con lo que reportó N8DEU.
 
 Antes de esa ejecución, la app no ofrece descargar el BIN.
 
@@ -67,7 +71,7 @@ No se redistribuye ningún programa ni firmware: se usan tus copias.
    - en DOSBox, copiá `UIDGCFG.EXE` a la misma carpeta y ejecutá `RUNDOS.BAT`;
    - después cargá la carpeta `OUTDOS` en la misma página.
 
-   Las diferencias con UIDGCFG32 son el dato que falta para la pregunta A de [UIDGCFG32.md](UIDGCFG32.md).
+   Las diferencias con UIDGCFG32 responden la pregunta A de [UIDGCFG32.md](UIDGCFG32.md). Resultado de 2026-12-03: arriba, en **Estado**.
 
 Cómo leer el resultado:
 - **Todos idénticos:** las reglas pasan de "estático" a "observado" y se puede evaluar habilitar la descarga del BIN.

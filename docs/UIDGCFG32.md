@@ -5,7 +5,7 @@ Fecha: 2026-12-02. Programa analizado: `UIDGCFG32.EXE` ("UIDGCFG32 1.9", compila
 ## Cómo se obtuvo
 
 - **Análisis estático:** desensamblado completo con `objdump`, sin ejecutar el programa. El código está compilado con MSVC, enlaza la biblioteca C de forma estática y solo importa KERNEL32. Cada regla de abajo indica la dirección de la rutina de la que sale.
-- **Comprobación con el programa real (2026-12-03):** la matriz de 18 casos se ejecutó con UIDGCFG32 en Windows y la salida coincidió byte a byte con la simulación, incluidos los mensajes y los códigos de salida ([MATRIZ.md](MATRIZ.md), [informe](verificacion/UIDGCFG32-2026-12-03.json)). Las reglas que esos casos ejercitan pasan de "estático" a **observado**. El UIDGCFG de DOS todavía no se ejecutó.
+- **Comprobación con el programa real (2026-12-03):** la matriz de 18 casos se ejecutó con UIDGCFG32 en Windows y la salida coincidió byte a byte con la simulación, incluidos los mensajes y los códigos de salida ([MATRIZ.md](MATRIZ.md), [informe](verificacion/UIDGCFG32-2026-12-03.json)). Las reglas que esos casos ejercitan pasan de "estático" a **observado**. El UIDGCFG de DOS también se ejecutó: coincide en 14 de 18 casos y en los otros 4 escribe UIFLOODOptions en el lugar de UITRACEOptions.
 - **Niveles de evidencia** usados en este documento:
   - **Estático:** sale del código. Donde lo cubre un caso de la matriz, además quedó observado (ver la tabla de MATRIZ.md).
   - **Doc:** además lo dice una fuente escrita.
@@ -127,7 +127,7 @@ Para un .TXT completo generado por la app, la configuración que el firmware lee
 
 | # | Pregunta | Por qué importa | Cómo se responde |
 |---|---|---|---|
-| A | ¿El UIDGCFG de DOS (UIDG19B3.ZIP) lee igual? Está comprimido con PKLite y no se analizó. | FAQ 1.2 (2000) dice que un valor vacío conserva el de fábrica. CHANGES 1.8b1 corrige que las rutas vacías tomaban el de fábrica. El UIDIGI.BIN de fábrica tiene CR al final de los textos y UIDGCFG32 no lo agrega. | Correr la matriz con `RUNDOS.BAT` en DOSBox y compararla en `tools/verify.html`. |
+| A | ¿El UIDGCFG de DOS (UIDG19B3.ZIP) lee igual? Está comprimido con PKLite y no se analizó. **Respondida en parte (2026-12-03, matriz en DOSBox):** sí, salvo que escribe en UITRACEOptions (0x346) el valor de UIFLOODOptions. Vacíos, comentarios, CR, Ctrl-Z y LF, igual que UIDGCFG32. Falta saber qué escribe en 0x346 si el archivo no trae UIFLOODOptions ([MATRIZ.md](MATRIZ.md)). | FAQ 1.2 (2000) dice que un valor vacío conserva el de fábrica. CHANGES 1.8b1 corrige que las rutas vacías tomaban el de fábrica. El UIDIGI.BIN de fábrica tiene CR al final de los textos y UIDGCFG32 no lo agrega. | Correr la matriz con `RUNDOS.BAT` en DOSBox y compararla en `tools/verify.html`. |
 | B | ¿Dónde termina el firmware una ruta: en el primer byte 0, o mira también el byte de SSID? | Define si los bytes de SSID que quedan en una ruta vaciada se transmiten. N8DEU dice que con UIDIGI.BIN no se pueden dejar en blanco las rutas 2 y 3 ("artifacts"). UIGOLD.BIN tiene la entrada 1 en cero pero deja 0x60 en el SSID de la entrada 2. | Prueba en el aire con un TNC-2, o desensamblar el firmware Z80. La app sigue recomendando UIGOLD.BIN, que evita la duda. |
 | C | ¿El firmware necesita el CR final en los textos? | Fábrica: con CR. UIDGCFG32: sin CR. | Prueba en el aire. |
 | D | ¿Qué hace el firmware con una contraseña vacía? | La app ya no la escribe vacía. | Prueba con un TNC-2. |
