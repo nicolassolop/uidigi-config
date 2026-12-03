@@ -3,6 +3,7 @@ rem Matriz de pruebas con el UIDGCFG de DOS (por ejemplo en DOSBox). / Same matr
 rem Necesita / needs: UIDIGI.BIN (sin modificar) y UIDGCFG.EXE. Resultado / output: OUTDOS
 if not exist UIDIGI.BIN goto nobin
 if not exist UIDGCFG.EXE goto noexe
+if not exist M01.TXT goto notxt
 if not exist OUTDOS\NUL mkdir OUTDOS
 copy UIDIGI.BIN OUTDOS\M01.BIN > NUL
 UIDGCFG OUTDOS\M01.BIN M01.TXT > OUTDOS\M01.LOG
@@ -47,4 +48,7 @@ echo Falta UIDIGI.BIN / UIDIGI.BIN missing
 goto end
 :noexe
 echo Falta UIDGCFG.EXE / UIDGCFG.EXE missing
+goto end
+:notxt
+echo Faltan M01.TXT a M18.TXT / M01.TXT-M18.TXT missing
 :end
