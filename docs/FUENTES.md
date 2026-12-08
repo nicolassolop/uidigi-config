@@ -3,7 +3,7 @@
 Fecha: 2026-12-02. Para cada fuente se indica la versión del firmware o del configurador a la que aplica. Las diferencias se clasifican así:
 
 - **Documentado:** lo escribió el autor u otra fuente.
-- **Observado:** alguien lo vio funcionando. Las observaciones propias son las ejecuciones de la matriz del 2026-12-03: UIDGCFG32 dio 18 de 18 idénticos a la simulación, y el UIDGCFG de DOS 14 de 18. No hubo pruebas con un TNC-2.
+- **Observado:** alguien lo vio funcionando. Las observaciones propias son las ejecuciones de la matriz del 2026-12-03: UIDGCFG32 dio 18 de 18 idénticos a la simulación, y el UIDGCFG de DOS 14 de 18. Además, el 2026-12-08 hubo una prueba en el aire con un MFJ-1274 y UIDIGI 1.9b3 ([PRUEBA-EN-EL-AIRE.md](PRUEBA-EN-EL-AIRE.md#resultados-2026-12-08)).
 - **Estático:** sale del desensamblado de UIDGCFG32.
 - **Hipótesis:** pendiente de validar.
 
@@ -30,8 +30,9 @@ Fecha: 2026-12-02. Para cada fuente se indica la versión del firmware o del con
 | Bits de UIFLOODOptions | TXT y MAN (1.7): 1 = deshabilita. CHG 1.8b6: 1 repite n-0, 2 inserta indicativo, 4 marca n-0, 8 sustituye. N8DEU: 6. N5IN: 4. | Documentado; vale CHG para 1.9b3 | 6 (N8DEU) |
 | Bits de UITRACEOptions | TXT y MAN: versión 1.7. CHG 1.8b6: 1 repite, 2 marca n-0, 4 sustituye. N8DEU: 2. | Documentado | 2 |
 | Valor vacío | FAQ (2000): usa el de fábrica. CHG 1.8b1: una ruta vacía queda vacía. CFG32: depende del tipo (número → 0, ruta → caracteres en 0, texto → vacío, alias → copia el indicativo). | Documentado + observado con UIDGCFG32 y con el UIDGCFG de DOS 1.9b3 (matriz M03, M07, M08, M10). La regla del FAQ no vale para 1.9b3 | No escribe vacíos los tipos en los que vacío no significa "conservar" |
-| Rutas 2 y 3 en blanco | N8DEU: con UIDIGI.BIN no se pueden dejar en blanco ("artifacts") y creó UIGOLD.BIN. CFG32: pone en 0 los caracteres y deja los bytes de SSID. UIGOLD: entrada 1 entera en 0, SSID 0x60 en la entrada 2. | Observado (N8DEU) + estático; la causa es hipótesis (pregunta B) | Recomienda UIGOLD.BIN |
-| CR al final de los textos | BIN de fábrica: con CR. CFG32: no lo agrega. | Estático + observado con los dos configuradores (M07): ninguno lo agrega | No lo agrega |
+| Rutas 2 y 3 en blanco | N8DEU: con UIDIGI.BIN no se pueden dejar en blanco ("artifacts") y creó UIGOLD.BIN. CFG32: pone en 0 los caracteres y deja los bytes de SSID. UIGOLD: entrada 1 entera en 0, SSID 0x60 en la entrada 2. | Observado (N8DEU) + estático. **Prueba propia en el aire (2026-12-08):** con UIDGCFG32 y UIDIGI.BIN, la baliza 3 con ruta vaciada salió directa, igual que con UIGOLD.BIN; el SSID que queda no se transmite (pregunta B). Los "artifacts" de N8DEU no se reprodujeron. | Recomienda UIGOLD.BIN (evita depender del contenido del BIN); con UIDGCFG32, UIDIGI.BIN también funcionó |
+| CR al final de los textos | BIN de fábrica: con CR. CFG32: no lo agrega. | Estático + observado con los dos configuradores (M07): ninguno lo agrega. **En el aire (2026-12-08):** sin CR, los textos salen completos y sin bytes de más (pregunta C). | No lo agrega |
+| Identificación cada hora | En el aire (2026-12-08): `LU9CNS-1>UIDIGI:UIDIGI 1.9` al arrancar y después cada 3600 s. | Observado | Nada que configurar |
 | Nombre de PreemptedDigipeat | TXT: `PreeemptedDigipeat`. CFG32 busca `PreemptedDigipeat` (la del TXT se ignora). | Estático | Escribe la correcta; al importar acepta las dos |
 | DigipeaterEnable | No está en el TXT. CFG32 la lee (0x328). CHG: parámetro 9 de PARMS. | Estático + documentado | La escribe (1) |
 | Orden UIDigiCall / UIFLOOD / UITRACE | Solo N8DEU: UIDigiCall primero. MAN no lo dice. | Observado (N8DEU) | Trapping en UIDigiCall |

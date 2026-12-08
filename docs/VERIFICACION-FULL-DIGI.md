@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-02. Archivo analizado: [`tests/fixtures/user-full-LU9CNS-1.TXT`](../tests/fixtures/user-full-LU9CNS-1.TXT), generado por el asistente con el perfil Full.
 
-**Limitación:** no hubo prueba en el aire. No se dispone de un TNC-2 con UIDIGI 1.9b3, así que ningún comportamiento del firmware se comprobó transmitiendo. Las conclusiones salen de la documentación y del análisis estático del configurador. Cada punto indica en qué fuente se apoya.
+**Limitación:** cuando se escribió no hubo prueba en el aire. Las conclusiones salen de la documentación y del análisis estático del configurador, y cada punto indica en qué fuente se apoya. **Actualización 2026-12-08:** el perfil Full se probó en el aire con un MFJ-1274 ([PRUEBA-EN-EL-AIRE.md](PRUEBA-EN-EL-AIRE.md#resultados-2026-12-08)); ver el estado de los puntos 1, 2 y 8 en **Pendiente**.
 
 ## Fuentes
 
@@ -56,5 +56,8 @@ Desde la versión 1.3.0 esas claves no se escriben cuando están vacías, y UIDG
 
 ## Pendiente
 
-- Comprobación en el aire de los puntos 1, 2 y 8 con un TNC-2 y UIDIGI 1.9b3.
+- Comprobación en el aire de los puntos 1, 2 y 8 con un TNC-2 y UIDIGI 1.9b3. **En parte hecho el 2026-12-08:**
+  - Punto 2, observado: `WIDE1-1` sale reemplazado por `LU9CNS-1*`, y los paquetes con `WIDE2-n` se repiten.
+  - Punto 1, en parte: el digi actúa como segundo salto de `WIDE2-n` e inserta su indicativo (`LU4AFJ-3,LU9CNS-1*`). Desde el handy no se vio el resto de la ruta, así que no se comprobó cómo marca `WIDE2-0`.
+  - Punto 8, en parte: con los offsets en 0, los intervalos de 1800, 1790 y 580 s se cumplen exactos y las balizas 1 y 2 no salen juntas. No se probó un offset distinto de 0.
 - ~~Ejecución de UIDGCFG32 para confirmar el punto 10 byte a byte.~~ Hecho el 2026-12-03: la matriz (incluidos M16, el perfil Full actual, y M17, tu archivo de la 1.2.1) dio idéntica a la simulación. Ver [MATRIZ.md](MATRIZ.md).

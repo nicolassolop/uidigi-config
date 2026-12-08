@@ -6,6 +6,7 @@ Fecha: 2026-12-02. Programa analizado: `UIDGCFG32.EXE` ("UIDGCFG32 1.9", compila
 
 - **Análisis estático:** desensamblado completo con `objdump`, sin ejecutar el programa. El código está compilado con MSVC, enlaza la biblioteca C de forma estática y solo importa KERNEL32. Cada regla de abajo indica la dirección de la rutina de la que sale.
 - **Comprobación con el programa real (2026-12-03):** la matriz de 18 casos se ejecutó con UIDGCFG32 en Windows y la salida coincidió byte a byte con la simulación, incluidos los mensajes y los códigos de salida ([MATRIZ.md](MATRIZ.md), [informe](verificacion/UIDGCFG32-2026-12-03.json)). Las reglas que esos casos ejercitan pasan de "estático" a **observado**. El UIDGCFG de DOS también se ejecutó: coincide en 14 de 18 casos y en los otros 4 escribe UIFLOODOptions en el lugar de UITRACEOptions.
+- **Prueba en el aire (2026-12-08):** dos EPROM con el mismo `.TXT` sobre UIGOLD.BIN (A) y UIDIGI.BIN (B), en un MFJ-1274. Respondió las preguntas B y C ([PRUEBA-EN-EL-AIRE.md](PRUEBA-EN-EL-AIRE.md#resultados-2026-12-08)).
 - **Niveles de evidencia** usados en este documento:
   - **Estático:** sale del código. Donde lo cubre un caso de la matriz, además quedó observado (ver la tabla de MATRIZ.md).
   - **Doc:** además lo dice una fuente escrita.
@@ -85,7 +86,7 @@ El alias usa el mismo temporal que el indicativo, y por eso con valor vacío que
 **2. ¿El mismo TXT da configuraciones distintas según el BIN de partida?** Sí, en estos casos (estático):
 - **Claves ausentes:** quedan los valores del BIN. Una clave omitida en el .TXT generado (contraseña, alias) también se conserva.
 - **Indicativos vacíos o con SSID inválido:** el byte de SSID sale del BIN.
-- **Rutas acortadas o vaciadas:** quedan los bytes de SSID de las entradas viejas. Con el perfil Full sobre UIDIGI.BIN y sobre UIGOLD.BIN la configuración decodificada es idéntica y la imagen difiere en **un byte** (0x0D6, el SSID que deja `TRACE7-7`). Lo comprueba un test.
+- **Rutas acortadas o vaciadas:** quedan los bytes de SSID de las entradas viejas. Con el perfil Full sobre UIDIGI.BIN y sobre UIGOLD.BIN la configuración decodificada es idéntica y la imagen difiere en **un byte** (0x0D6, el SSID que deja `TRACE7-7`). Lo comprueba un test. En el aire, ese byte no cambia nada (pregunta B).
 - **Textos:** los bytes después del NUL quedan del BIN.
 - **Fuera de 0x03B–0x4C4:** todo sale del BIN.
 
@@ -113,7 +114,7 @@ Para un .TXT completo generado por la app, la configuración que el firmware lee
 **10. Generar el BIN desde JavaScript.**
 - `uidgcfg.js` reproduce el programa completo a partir del texto del .TXT y es **determinista**: la misma entrada da los mismos bytes, sin depender de la fecha ni del entorno.
 - Las predicciones escritas a mano para los 18 casos de la matriz coinciden con la simulación (test).
-- Falta la comparación con la salida real. Hasta entonces **la descarga del BIN sigue deshabilitada**.
+- La comparación con el programa real se hizo el 2026-12-03: 18 de 18 casos idénticos ([MATRIZ.md](MATRIZ.md)). Las dudas del firmware (B y C) se respondieron en el aire el 2026-12-08. **La descarga del BIN sigue deshabilitada** hasta que se decida habilitarla.
 
 ## Cambios en la app que salen de este análisis
 
@@ -128,6 +129,6 @@ Para un .TXT completo generado por la app, la configuración que el firmware lee
 | # | Pregunta | Por qué importa | Cómo se responde |
 |---|---|---|---|
 | A | ¿El UIDGCFG de DOS (UIDG19B3.ZIP) lee igual? Está comprimido con PKLite y no se analizó. **Respondida en parte (2026-12-03, matriz en DOSBox):** sí, salvo que escribe en UITRACEOptions (0x346) el valor de UIFLOODOptions. Vacíos, comentarios, CR, Ctrl-Z y LF, igual que UIDGCFG32. Falta saber qué escribe en 0x346 si el archivo no trae UIFLOODOptions ([MATRIZ.md](MATRIZ.md)). | FAQ 1.2 (2000) dice que un valor vacío conserva el de fábrica. CHANGES 1.8b1 corrige que las rutas vacías tomaban el de fábrica. El UIDIGI.BIN de fábrica tiene CR al final de los textos y UIDGCFG32 no lo agrega. | Correr la matriz con `RUNDOS.BAT` en DOSBox y compararla en `tools/verify.html`. |
-| B | ¿Dónde termina el firmware una ruta: en el primer byte 0, o mira también el byte de SSID? | Define si los bytes de SSID que quedan en una ruta vaciada se transmiten. N8DEU dice que con UIDIGI.BIN no se pueden dejar en blanco las rutas 2 y 3 ("artifacts"). UIGOLD.BIN tiene la entrada 1 en cero pero deja 0x60 en el SSID de la entrada 2. | Prueba en el aire con un TNC-2, o desensamblar el firmware Z80. La app sigue recomendando UIGOLD.BIN, que evita la duda. |
-| C | ¿El firmware necesita el CR final en los textos? | Fábrica: con CR. UIDGCFG32: sin CR. | Prueba en el aire. |
+| B | ¿Dónde termina el firmware una ruta: en el primer byte 0, o mira también el byte de SSID? **Respondida (2026-12-08, en el aire): en el primer carácter 0; el byte de SSID que queda no se transmite.** Con UIDIGI.BIN (EPROM B) la ruta vaciada de la baliza 3 conserva el SSID 0x6E en 0x0D6 (resto de `TRACE7-7`) y la baliza salió igual que con UIGOLD.BIN: sin ningún digipeater en la ruta, según el FT3D y cuatro IGates. | Define si los bytes de SSID que quedan en una ruta vaciada se transmiten. N8DEU dice que con UIDIGI.BIN no se pueden dejar en blanco las rutas 2 y 3 ("artifacts"). UIGOLD.BIN tiene la entrada 1 en cero pero deja 0x60 en el SSID de la entrada 2. | Hecho. Probado con una ruta (Beacon3Path) y un firmware 1.9b3. Los "artifacts" de N8DEU no se reprodujeron con UIDGCFG32; su origen queda sin explicar (hipótesis: otra versión del configurador). La app sigue recomendando UIGOLD.BIN. |
+| C | ¿El firmware necesita el CR final en los textos? **Respondida (2026-12-08, en el aire): no.** Sin CR, los textos de las tres balizas salieron completos y sin bytes de más, con las dos EPROM (aprs.fi y RAW DATA del FT3D). | Fábrica: con CR. UIDGCFG32: sin CR. | Hecho. |
 | D | ¿Qué hace el firmware con una contraseña vacía? | La app ya no la escribe vacía. | Prueba con un TNC-2. |
