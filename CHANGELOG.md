@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/). / Format based on Keep a Changelog.
 
+## [Sin publicar] / [Unreleased]
+
+### Verificado / Verified
+- **Prueba en el aire con un TNC-2 (MFJ-1274) y UIDIGI 1.9b3.** El mismo `.TXT` se procesó con UIDGCFG32 sobre UIGOLD.BIN (A) y sobre UIDIGI.BIN (B), y las dos EPROM se probaron. / **On-air test with a TNC-2 (MFJ-1274) and UIDIGI 1.9b3**, burning the same `.TXT` on UIGOLD.BIN (A) and UIDIGI.BIN (B).
+  - Pregunta B: el SSID que queda en una ruta vaciada (0x0D6 en B) no se transmite; la baliza 3 sale directa con las dos imágenes. / Question B: the SSID left in a cleared path is not transmitted.
+  - Pregunta C: los textos sin CR salen completos. / Question C: texts without CR are fine.
+  - Digipeo New-N, intervalos e identificación horaria funcionan como se esperaba. / New-N digipeating, intervals and the hourly ID work as expected.
+  - Detalle en `docs/PRUEBA-EN-EL-AIRE.md`. La descarga del BIN sigue deshabilitada. / Details in `docs/PRUEBA-EN-EL-AIRE.md`. BIN download stays disabled.
+
 ## [1.3.2] - 2026-12-03
 
 ### Verificado / Verified

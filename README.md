@@ -30,6 +30,7 @@ Requisitos del manual: TNC-2 o clon 100 % compatible (Z80) con **32 KB de RAM** 
 | PacComm Tiny-2 | Reportado por usuarios | FAQ 3.1 |
 | PacComm MicroPower-2 | Resultado mixto: una unidad funcionó y otra no | FAQ 3.1 y 3.6 |
 | MFJ-1270, MFJ-1274 | Nombrados en la web de IW3FQG, sin detalle | uidigi-e.htm |
+| MFJ-1274 | Probado en el aire (2026-12-08): digipeo y balizas OK con 1.9b3 | [docs/PRUEBA-EN-EL-AIRE.md](docs/PRUEBA-EN-EL-AIRE.md#resultados-2026-12-08) |
 | MFJ-1274C, MFJ-1278, TNC-200 y otros clones | Sin confirmar | — |
 
 - **EPROM:** el TNC-2 direcciona 32 KB, una **27C256**. También sirve una 27C512 grabando la imagen en la mitad alta (8000h–FFFFh) (FAQ 3.2). La imagen mide 32 039 bytes; el programador completa el resto.
@@ -109,11 +110,11 @@ El nombre del objeto de repetidora es la frecuencia completada con espacios hast
 
 En el paso 5 podés elegir tu `UIDIGI.BIN` o `UIGOLD.BIN`. Se lee solo en el navegador y se comprueba tamaño (32 039 bytes), firma `UIDIGI19` en 0x03B y SHA-256 (reconoce UIDIGI.BIN 1.9b3 y UIGOLD.BIN). Después simula lo que haría `UIDGCFG32.EXE` con el `.TXT` que descargás: muestra los bytes que cambian campo por campo, los mensajes del programa y garantiza que nada fuera de 0x03B–0x4C4 se toca.
 
-La simulación ([`uidgcfg.js`](uidgcfg.js)) reproduce el código de UIDGCFG32 según su desensamblado ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) y es determinista. **El 2026-12-03 se comparó byte a byte con el `UIDGCFG32.EXE` real en Windows: los 18 casos de la matriz dieron idénticos** (imagen, mensajes y código de salida; informe en [docs/verificacion/UIDGCFG32-2026-12-03.json](docs/verificacion/UIDGCFG32-2026-12-03.json)). La matriz incluye el perfil Full que genera la app (M16). Para repetir la comparación: [docs/MATRIZ.md](docs/MATRIZ.md) y [`tools/verify.html`](tools/verify.html). La descarga del BIN sigue deshabilitada: falta confirmar en un TNC-2 cómo trata el firmware los restos de una ruta vaciada, los textos sin CR y la contraseña vacía (preguntas B–D de [docs/UIDGCFG32.md](docs/UIDGCFG32.md)). Las fuentes y sus contradicciones, por versión, están en [docs/FUENTES.md](docs/FUENTES.md).
+La simulación ([`uidgcfg.js`](uidgcfg.js)) reproduce el código de UIDGCFG32 según su desensamblado ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) y es determinista. **El 2026-12-03 se comparó byte a byte con el `UIDGCFG32.EXE` real en Windows: los 18 casos de la matriz dieron idénticos** (imagen, mensajes y código de salida; informe en [docs/verificacion/UIDGCFG32-2026-12-03.json](docs/verificacion/UIDGCFG32-2026-12-03.json)). La matriz incluye el perfil Full que genera la app (M16). Para repetir la comparación: [docs/MATRIZ.md](docs/MATRIZ.md) y [`tools/verify.html`](tools/verify.html). **El 2026-12-08 se probó en el aire con un TNC-2 (MFJ-1274):** los restos de una ruta vaciada no se transmiten y los textos sin CR salen bien (preguntas B y C de [docs/UIDGCFG32.md](docs/UIDGCFG32.md); detalle en [docs/PRUEBA-EN-EL-AIRE.md](docs/PRUEBA-EN-EL-AIRE.md#resultados-2026-12-08)). La descarga del BIN sigue deshabilitada por ahora. Las fuentes y sus contradicciones, por versión, están en [docs/FUENTES.md](docs/FUENTES.md).
 
 ### Verificación del perfil Full
 
-Cada valor del perfil Full está contrastado con la documentación original, N8DEU, N5IN y aprs.org en [`docs/VERIFICACION-FULL-DIGI.md`](docs/VERIFICACION-FULL-DIGI.md), con el estado de cada punto. No hubo pruebas en el aire.
+Cada valor del perfil Full está contrastado con la documentación original, N8DEU, N5IN y aprs.org en [`docs/VERIFICACION-FULL-DIGI.md`](docs/VERIFICACION-FULL-DIGI.md), con el estado de cada punto. El perfil se probó en el aire el 2026-12-08.
 
 ### Tests
 
@@ -160,6 +161,7 @@ Manual requirements: a TNC-2 or 100% compatible clone (Z80) with **32 KB of RAM*
 | PacComm Tiny-2 | Reported by users | FAQ 3.1 |
 | PacComm MicroPower-2 | Mixed: one unit worked, another did not | FAQ 3.1 and 3.6 |
 | MFJ-1270, MFJ-1274 | Named on the IW3FQG site, no details | uidigi-e.htm |
+| MFJ-1274 | Tested on the air (2026-12-08): digipeating and beacons OK with 1.9b3 | [docs/PRUEBA-EN-EL-AIRE.md](docs/PRUEBA-EN-EL-AIRE.md#resultados-2026-12-08) (Spanish) |
 | MFJ-1274C, MFJ-1278, TNC-200 and other clones | Unconfirmed | — |
 
 - **EPROM:** the TNC-2 addresses 32 KB, a **27C256**. A 27C512 also works with the image in the upper half (8000h–FFFFh) (FAQ 3.2). The image is 32,039 bytes; the programmer fills the rest.
@@ -239,11 +241,11 @@ The repeater object name is the frequency padded with spaces to 9 characters ([f
 
 In step 5 you can pick your `UIDIGI.BIN` or `UIGOLD.BIN`. It is read only in the browser; size (32,039 bytes), the `UIDIGI19` signature at 0x03B and SHA-256 are checked (UIDIGI.BIN 1.9b3 and UIGOLD.BIN are recognized). It then simulates what `UIDGCFG32.EXE` would do with the `.TXT` you download: it lists the bytes that change field by field and the program messages, and guarantees nothing outside 0x03B–0x4C4 is touched.
 
-The simulation ([`uidgcfg.js`](uidgcfg.js)) follows UIDGCFG32's code according to its disassembly ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) and is deterministic. **On 2026-12-03 it was compared byte by byte with the real `UIDGCFG32.EXE` on Windows: all 18 matrix cases were identical** (image, messages and exit code; report in [docs/verificacion/UIDGCFG32-2026-12-03.json](docs/verificacion/UIDGCFG32-2026-12-03.json)). The matrix includes the Full profile the app generates (M16). To repeat the comparison: [docs/MATRIZ.md](docs/MATRIZ.md) and [`tools/verify.html`](tools/verify.html). BIN download stays disabled: it is still unconfirmed on a TNC-2 how the firmware handles the leftovers of a cleared path, texts without CR and an empty password (questions B–D in [docs/UIDGCFG32.md](docs/UIDGCFG32.md)). Sources and their contradictions, by version, are in [docs/FUENTES.md](docs/FUENTES.md).
+The simulation ([`uidgcfg.js`](uidgcfg.js)) follows UIDGCFG32's code according to its disassembly ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) and is deterministic. **On 2026-12-03 it was compared byte by byte with the real `UIDGCFG32.EXE` on Windows: all 18 matrix cases were identical** (image, messages and exit code; report in [docs/verificacion/UIDGCFG32-2026-12-03.json](docs/verificacion/UIDGCFG32-2026-12-03.json)). The matrix includes the Full profile the app generates (M16). To repeat the comparison: [docs/MATRIZ.md](docs/MATRIZ.md) and [`tools/verify.html`](tools/verify.html). **On 2026-12-08 it was tested on the air with a TNC-2 (MFJ-1274):** the leftovers of a cleared path are not transmitted and texts without CR come out fine (questions B and C in [docs/UIDGCFG32.md](docs/UIDGCFG32.md); details in [docs/PRUEBA-EN-EL-AIRE.md](docs/PRUEBA-EN-EL-AIRE.md#resultados-2026-12-08), Spanish). BIN download stays disabled for now. Sources and their contradictions, by version, are in [docs/FUENTES.md](docs/FUENTES.md).
 
 ### Full profile check
 
-Every Full profile value is checked against the original documentation, N8DEU, N5IN and aprs.org in [`docs/VERIFICACION-FULL-DIGI.md`](docs/VERIFICACION-FULL-DIGI.md) (Spanish), with the status of each item. No on-air tests were done.
+Every Full profile value is checked against the original documentation, N8DEU, N5IN and aprs.org in [`docs/VERIFICACION-FULL-DIGI.md`](docs/VERIFICACION-FULL-DIGI.md) (Spanish), with the status of each item. The profile was tested on the air on 2026-12-08.
 
 ### Tests
 
