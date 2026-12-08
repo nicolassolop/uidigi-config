@@ -131,10 +131,27 @@
   });
 
   test("objeto de frecuencia según freqspec", ({ U, eq }) => {
-    eq(U.repeaterName({ freq: 146.94 }), "146.940  ");
-    eq(U.repeaterComment({ toneType: "C", toneVal: 100, narrow: true, offset: 600, range: 25, rangeUnit: "m" }), "c100 +060 R25m");
-    eq(U.repeaterComment({ toneType: "D", toneVal: "023", offset: -5000 }), "D023 -500");
-    eq(U.repeaterComment({ toneType: "off", offset: 0 }), "Toff +000");
+    eq(U.repeaterName({ rpName: "freq", freq: 146.94 }), "146.940  ");
+    eq(U.repeaterComment({ rpName: "freq", toneType: "C", toneVal: 100, narrow: true, offset: 600, range: 25, rangeUnit: "m" }), "c100 +060 R25m");
+    eq(U.repeaterComment({ rpName: "freq", toneType: "D", toneVal: "023", offset: -5000 }), "D023 -500");
+    eq(U.repeaterComment({ rpName: "freq", toneType: "off", offset: 0 }), "Toff +000");
+  });
+
+  test("objeto de repetidora: nombre propio indicativo-SSID obligatorio, frecuencia al principio del comentario", ({ U, eq }) => {
+    const a = U.defaultAnswers();
+    Object.assign(a.station, { lat: "-34.5870", lon: "-58.4977" });
+    const e = Object.assign(U.defaultExtra("repeater"), { freq: "146.805", toneVal: "88.5", offset: "-600", range: "30", comment: "Repetidora VHF" });
+    eq(e.rpName, "call");
+    eq(U.repeaterName(e), "", "sin nombre no hay objeto");
+    e.name = "lu9cns-r";
+    eq(U.extraText(a, e), ";LU9CNS-R *111111z3435.22S/05829.86Wr146.805MHz T088 -060 R30k Repetidora VHF");
+    eq(U.repeaterComment(e).slice(0, 10), "146.805MHz");
+    for (const good of ["LU9CNS-R", "LU9CNS-10", "LU1ABC-15", "LU1AB-2", "LU9CNS-RP", "CX1AA-1"]) eq(U.repeaterName(Object.assign({}, e, { name: good })), good.padEnd(9, " "), good);
+    for (const bad of ["", "LU9CNS", "LU9CNS-0", "LU9CNS-16", "LU9CNS-R1", "LU9CNS-RPT", "ABCDEF-1", "LU-1", "LU9/CN-1", "LU 9-1", "-R"])
+      eq(U.repeaterName(Object.assign({}, e, { name: bad })), "", bad);
+    eq(U.repeaterName(Object.assign({}, e, { freq: "" })), "");
+    // Forma anterior (nombre = frecuencia), solo para los archivos de referencia y las EPROM probadas el 2026-12-08.
+    eq(U.extraText(a, Object.assign({}, e, { rpName: "freq" })), ";146.805  *111111z3435.22S/05829.86WrT088 -060 R30k Repetidora VHF");
   });
 
   // ---- Etapa D: auditoría contra UIDGCFG32 ---------------------------------------
