@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/). / Format based on Keep a Changelog.
 
+## [1.4.1] - 2026-12-08
+
+### Cambiado / Changed
+- **El objeto de repetidora lleva un nombre propio obligatorio con forma de indicativo-SSID** (balizas 2 y 3), por ejemplo `LU1ABC-R` o `LU1ABC-10`: SSID de 1 a 15, o una o dos letras, distinto del indicativo del digi. La frecuencia va al principio del comentario como `146.805MHz`, según freqspec: `;LU9CNS-R *111111z…r146.805MHz T088 -060 R30k`. Así los objetos no se mezclan cuando varias estaciones anuncian la misma frecuencia. / **The repeater object now requires its own callsign-SSID name** (beacons 2 and 3), e.g. `LU1ABC-R` or `LU1ABC-10` (SSID 1–15 or one or two letters), different from the digi's callsign. The frequency starts the comment as `146.805MHz`, per freqspec.
+- Las respuestas guardadas o importadas con una repetidora piden el nombre antes de poder descargar. / Saved or imported answers with a repeater ask for the name before downloading.
+- El nombre por frecuencia (`;146.805  *…`) ya no se ofrece. El generador lo conserva solo para reproducir los archivos de referencia y las EPROM probadas en el aire. / Frequency naming is no longer offered; the generator keeps it only to reproduce the reference files and the EPROMs tested on the air.
+
+### Atención / Note
+- Con la misma configuración, el BIN de 1.4.1 ya no da el checksum `003A69D5` de la EPROM A, porque cambia el texto de la baliza 2. / With the same configuration the 1.4.1 BIN no longer gives EPROM A's `003A69D5`, since beacon 2's text changes.
+
 ## [1.4.0] - 2026-12-08
 
 ### Agregado / Added

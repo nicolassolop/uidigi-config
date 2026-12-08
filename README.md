@@ -104,11 +104,11 @@ Una clave **ausente** siempre conserva el valor del `.BIN`. Por eso:
 | Baliza | Ejemplo |
 |---|---|
 | Posición del digi | `!3125.20SL06411.28W#PHG5460 Cerro Uritorco` |
-| Repetidora | `;146.940  *111111z3121.00S/06430.00WrT088 -060 R40k Club` |
+| Repetidora | `;LU1ABC-R *111111z3121.00S/06430.00Wr146.940MHz T088 -060 R40k Club` |
 | Otro objeto | `;IGATE-CBA*111111z3125.20SI06411.28W&IGate RX` |
 | Estado | `>Digi operativo 144.930` |
 
-El nombre del objeto de repetidora es la frecuencia completada con espacios hasta 9 caracteres ([freqspec](http://www.aprs.org/info/freqspec.txt)). El archivo sale en ASCII con fin de línea CRLF.
+El objeto de repetidora tiene que llevar un nombre propio con forma de indicativo-SSID, por ejemplo `LU1ABC-R` o `LU1ABC-10` (SSID de 1 a 15, o una o dos letras), distinto del indicativo del digi. La frecuencia va al principio del comentario como `146.940MHz`, como permite [freqspec](http://www.aprs.org/info/freqspec.txt). El objeto lo envía el indicativo del digi. El archivo sale en ASCII con fin de línea CRLF.
 
 ### Verificar tu UIDIGI.BIN (vista previa)
 
@@ -239,11 +239,11 @@ A **missing** key always keeps the `.BIN` value. Therefore:
 | Beacon | Example |
 |---|---|
 | Digi position | `!3125.20SL06411.28W#PHG5460 Hilltop digi` |
-| Repeater | `;146.940  *111111z3121.00S/06430.00WrT088 -060 R40k Club` |
+| Repeater | `;LU1ABC-R *111111z3121.00S/06430.00Wr146.940MHz T088 -060 R40k Club` |
 | Other object | `;IGATE-NYC*111111z3125.20SI06411.28W&RX IGate` |
 | Status | `>Digi on air 144.390` |
 
-The repeater object name is the frequency padded with spaces to 9 characters ([freqspec](http://www.aprs.org/info/freqspec.txt)). The file is written in ASCII with CRLF line endings.
+The repeater object must have its own callsign-SSID name, e.g. `LU1ABC-R` or `LU1ABC-10` (SSID 1 to 15, or one or two letters), different from the digi's callsign. The frequency goes at the start of the comment as `146.940MHz`, as [freqspec](http://www.aprs.org/info/freqspec.txt) allows. The object is sent by the digi's callsign. The file is written in ASCII with CRLF line endings.
 
 ### Check your UIDIGI.BIN (preview)
 

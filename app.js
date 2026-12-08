@@ -316,15 +316,28 @@
     "464 465 466 503 506 516 523 526 532 546 565 606 612 624 627 631 632 654 662 664 703 712 723 731 732 734 743 754").split(" ");
 
   // ---- Objeto de repetidora (aprs.org/info/freqspec.txt) -----------------
-  // ;FFF.FFFxy*111111zDDMM.mmN/DDDMM.mmWrT088 -060 R40k comentario
+  // El asistente obliga a darle al objeto un nombre propio con forma de indicativo-SSID
+  // (p. ej. LU9CNS-R o LU9CNS-10), distinto del indicativo del digi. La frecuencia va en los
+  // 10 primeros caracteres del comentario, como permite freqspec:
+  //   ;LU9CNS-R *111111z...r146.940MHz T088 -060 R40k comentario
+  // rpName "freq" (nombre = frecuencia, ;146.940  *...) queda solo para reproducir los archivos
+  // de referencia y las EPROM probadas en el aire; la interfaz ya no lo ofrece.
+  const RP_NAME_RE = /^(?=[A-Z0-9]*[0-9])[A-Z0-9]{3,6}-([1-9]|1[0-5]|[A-Z]{1,2})$/;
+  const rpNamed = (e) => e.rpName !== "freq";
+  function repeaterOwnName(e) { return String(e.name || "").trim().toUpperCase(); }
   function repeaterName(e) {
     const f = Number(e.freq);
     if (!(f >= 100 && f < 1000)) return "";
-    // Nombre de 9 caracteres: la frecuencia FFF.FFF completada con espacios (sin sufijo).
+    if (rpNamed(e)) {
+      const n = repeaterOwnName(e);
+      return RP_NAME_RE.test(n) ? n.padEnd(9, " ") : "";
+    }
+    // Forma anterior: la frecuencia FFF.FFF completada con espacios hasta 9 caracteres.
     return f.toFixed(3).padEnd(9, " ");
   }
   function repeaterComment(e) {
     const parts = [];
+    if (rpNamed(e)) parts.push(Number(e.freq).toFixed(3) + "MHz");
     if (e.toneType === "off") parts.push(e.narrow ? "toff" : "Toff");
     else if (e.toneType) {
       const v = e.toneType === "D" ? String(e.toneVal).padStart(3, "0") : String(Math.floor(Number(e.toneVal))).padStart(3, "0");
@@ -347,7 +360,7 @@
       sameLoc: true, lat: "", lon: "",
       symbol: kind === "repeater" ? "/r" : "/#",
       name: "", comment: "", phg: emptyPhg(), status: "",
-      freq: "", toneType: "T", toneVal: "", narrow: false, offsetSel: "", offset: "", range: "", rangeUnit: "k",
+      rpName: "call", freq: "", toneType: "T", toneVal: "", narrow: false, offsetSel: "", offset: "", range: "", rangeUnit: "k",
     };
   }
   function defaultAnswers() {
@@ -445,7 +458,7 @@
   }
 
   const api = { GROUPS, FIELDS, field, defaults, normalize, validateField, validate, generate, parse,
-    aprsLatLon, aprsPosition, SYMBOLS, TYPE_SYMBOL, PHG, CTCSS, DCS, phgCode, emptyPhg, repeaterName, repeaterComment,
+    aprsLatLon, aprsPosition, SYMBOLS, TYPE_SYMBOL, PHG, CTCSS, DCS, phgCode, emptyPhg, repeaterName, repeaterComment, repeaterOwnName, RP_NAME_RE,
     defaultExtra, defaultAnswers, typeSymbol, stationSymbol, NO_FLOOD, NO_TRACE, TRAP_CALLS, TRAP_PROFILES, trapProfile, keepWhenBlank, blankPathSlots, stationText, extraText, buildConfig, setTranslator };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.UIDIGI = api;

@@ -219,6 +219,7 @@
     const box = $("#extras");
     box.innerHTML = "";
     answers.extras.forEach((e, i) => {
+      e.rpName = "call"; // siempre con nombre propio, también en respuestas guardadas o importadas
       const frag = clone("#extra-tpl");
       const node = frag.firstElementChild;
       node.dataset.i = i;
@@ -305,7 +306,12 @@
       if (!ascii.test(e.status)) return t("comment.ascii");
     }
     if (e.kind === "repeater") {
-      if (!U.repeaterName(e)) return t("rp.freq.bad");
+      const f = Number(e.freq);
+      if (!(f >= 100 && f < 1000)) return t("rp.freq.bad");
+      const n = U.repeaterOwnName(e);
+      if (!n) return t("rp.name.missing");
+      if (!U.RP_NAME_RE.test(n)) return t("rp.name.bad");
+      if (n === String(answers.call).trim().toUpperCase()) return t("rp.name.same");
       if ((e.toneType === "T" || e.toneType === "C" || e.toneType === "D") && !e.toneVal) return t("rp.toneval.bad");
       if (e.offsetSel === "custom") {
         const o = Number(e.offset);
