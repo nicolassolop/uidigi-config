@@ -41,11 +41,11 @@
 <p>Para adjuntar a un reporte. Contiene solo diferencias y hashes, no los archivos. <span class="en">To attach to a report. Only differences and hashes, not the files.</span></p>
 <textarea id="report" readonly></textarea>
 
-<script src="../app.js?v=1.3.2"></script>
-<script src="../firmware.js?v=1.3.2"></script>
-<script src="../uidgcfg.js?v=1.3.2"></script>
-<script src="../tests/scenarios.js?v=1.3.2"></script>
-<script src="../tests/matrix.js?v=1.3.2"></script>
+<script src="../app.js?v=1.4.0"></script>
+<script src="../firmware.js?v=1.4.0"></script>
+<script src="../uidgcfg.js?v=1.4.0"></script>
+<script src="../tests/scenarios.js?v=1.4.0"></script>
+<script src="../tests/matrix.js?v=1.4.0"></script>
 <script>
 (function () {
   "use strict";
@@ -58,7 +58,7 @@
   const b2 = (n) => (n === undefined ? "—" : n.toString(16).toUpperCase().padStart(2, "0"));
   const FACTORY = "7303781833caf215b6dfc45121e43924f33091abda4dc8e16b481c74c190c87c";
   let src = null;
-  const report = { tool: "uidigi-config verify 1.3.2", source: null, cases: [] };
+  const report = { tool: "uidigi-config verify 1.4.0", source: null, cases: [] };
   const show = () => { $("#report").value = JSON.stringify(report, null, 1); };
 
   // Mensajes del programa sin BEL ni CR, sin líneas vacías.
