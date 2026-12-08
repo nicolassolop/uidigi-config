@@ -22,6 +22,8 @@ Fecha: 2026-12-02. Para cada fuente se indica la versión del firmware o del con
 | N5IN | `Configuration-Source-File.txt` en el paquete WA8LMF | 2005 | 1.9b3, fill-in New-N | Valores de un digi real | Deja `UIFloodCall` vacío y usa UIFLOODOptions 4 |
 | SYM, FREQ | aprs.org | 2021, 2019 | APRS, no UIDIGI | Overlay `L#`; objetos de repetidora directos cada 10 min | — |
 
+**Copia preservada:** el paquete `UIDG19B3.ZIP` (fuentes MAN, TXT, BIN y DOS) está guardado sin modificar en [`firmware/UIDG19B3.ZIP`](../firmware/UIDG19B3.ZIP), SHA-256 `cd71e2ab1654d775abb4433f819f1dade933fd3a8792475a35999635c374d80e`. Los SHA-256 de cada archivo y las condiciones del autor están en [`firmware/LICENSE-UIDIGI.txt`](../firmware/LICENSE-UIDIGI.txt). UIDGCFG32.EXE (paquete WA8LMF) no se guarda: es de otro autor y sus condiciones no están verificadas.
+
 ## Diferencias entre fuentes
 
 | Tema | Lo que dice cada fuente | Clase | Qué hace la app |
