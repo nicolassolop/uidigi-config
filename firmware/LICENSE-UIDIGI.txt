@@ -1,12 +1,27 @@
-UIDIGI 1.9 beta 3 - firmware image (UIDIGI.BIN)
+UIDIGI 1.9 beta 3 - original package (UIDG19B3.ZIP) and firmware image (UIDIGI.BIN)
 Copyright 2000~2004 Marco Savegnago IW3FQG
 
 This folder is NOT covered by the MIT license of the uidigi-config repository.
-UIDIGI.BIN is distributed here unmodified, under the author's own terms.
+UIDG19B3.ZIP and UIDIGI.BIN are distributed here unmodified, under the
+author's own terms (below), so the package is preserved if the original
+sites go offline.
 
 Source: UIDG19B3.ZIP, https://www.ir3ip.net/iw3fqg/uidigi-e.htm
   UIDG19B3.ZIP  SHA-256 cd71e2ab1654d775abb4433f819f1dade933fd3a8792475a35999635c374d80e
   UIDIGI.BIN    SHA-256 7303781833caf215b6dfc45121e43924f33091abda4dc8e16b481c74c190c87c
+  (UIDIGI.BIN is byte-identical to the one inside UIDG19B3.ZIP.)
+
+Contents of UIDG19B3.ZIP (all files dated 2004-01-09), SHA-256:
+  UIDIGI.BIN    7303781833caf215b6dfc45121e43924f33091abda4dc8e16b481c74c190c87c
+  UIDGCFG.EXE   f1bda307795f4b35f6f80bf75144a8c827fec159de186a1139df930fecffb988
+  UIDIGI.TXT    f58e4ce95f72caf4e03fab578001924de00024f42b34bc333f0ca50d2123779b
+  UIDIGIE.DOC   a11016e3f6750c8a512d43c45e9f96781f667e31d6204c7dadcb3da0d0bff45c
+  UIDIGII.DOC   9d2d2f2aafaab3f4f7bbfd126abead9e980f9a6551957061954c5251d14765a5
+  CHANGES.TXT   3eea24b92d6b5037b4561b66983bd4e3202a860eae42996f68bf6e13bcac4ce1
+  FAQ.TXT       ee8dd35d8e35bf3ec3086f340d582d66f2bb84ef554dc957ceef4e4c36b86644
+  README.TXT    467e8f07c03b515258ccf2a877fe850844e8d010f1bc7ad3c7753a979f796ded
+  COMMANDS.XLS  7b4987f2c9161eec699dfe19511cab427b3897f905c996e91d972fcae23c4e5c
+  IW3FQG        7dbfab91e75e88ba8e3091930b757ed090521c0b1c5b379fe52ee09ede93cd50
 
 Author's terms, quoted from the manual (UIDIGIE.DOC, "Copyright of UIDIGI"):
 
@@ -22,6 +37,14 @@ Author's terms, quoted from the manual (UIDIGIE.DOC, "Copyright of UIDIGI"):
   execution causes the loss of data or malfunctions of the computer.
 
   Copyright (c) 2000~2002 Savegnago Marco. All right reserved.
+
+The same manual also says: "the author can decide to alter it any time or
+drop the free distribution at any moment." If the author asks, or withdraws
+free distribution, these files will be removed from this repository.
+
+Not included on purpose: UIDGCFG32.EXE (WA8LMF's package, other author,
+terms not verified) and N8DEU's UIGOLD.BIN (the web page derives it from
+UIDIGI.BIN and checks its SHA-256).
 
 From README.TXT of the same package: UIDIGI is free (but copyrighted!)
 software. If you find it useful, the author asks for a contribution of
