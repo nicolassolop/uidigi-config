@@ -14,7 +14,7 @@ Respondés unas preguntas y descargás el `.txt` listo para procesar con el conf
 
 ### ¿Qué es UIDIGI?
 
-UIDIGI es un firmware gratuito (con copyright) de Marco Savegnago, IW3FQG. Se graba en la EPROM de un TNC-2 y lo convierte en un digipeater APRS autónomo, sin computadora conectada. La última versión publicada es la **1.9 beta 3** (2004). Según su manual, se puede copiar libremente solo para uso de radioaficionados y sin fines de lucro. Desde la versión 1.4.0, este repositorio incluye el `UIDIGI.BIN` original, sin modificar, en [`firmware/`](firmware/), con sus condiciones en [`firmware/LICENSE-UIDIGI.txt`](firmware/LICENSE-UIDIGI.txt). La licencia MIT no cubre esa carpeta.
+UIDIGI es un firmware gratuito (con copyright) de Marco Savegnago, IW3FQG. Se graba en la EPROM de un TNC-2 y lo convierte en un digipeater APRS autónomo, sin computadora conectada. La última versión publicada es la **1.9 beta 3** (2004). Según su manual, se puede copiar libremente solo para uso de radioaficionados y sin fines de lucro. Este repositorio guarda en [`firmware/`](firmware/), sin modificar, el `UIDIGI.BIN` original (desde 1.4.0) y el paquete completo `UIDG19B3.ZIP` (firmware, configurador de DOS, manuales en inglés e italiano, FAQ y CHANGES), para que no se pierda si desaparecen los sitios originales. Sus condiciones y los SHA-256 de cada archivo están en [`firmware/LICENSE-UIDIGI.txt`](firmware/LICENSE-UIDIGI.txt). La licencia MIT no cubre esa carpeta.
 
 ### Hardware
 
@@ -149,7 +149,7 @@ Answer a few questions and download a `.txt` ready to be processed with the UIDI
 
 ### What is UIDIGI?
 
-UIDIGI is free (copyrighted) firmware by Marco Savegnago, IW3FQG. It is burned into the EPROM of a TNC-2 and turns it into a stand-alone APRS digipeater, with no computer attached. The latest published version is **1.9 beta 3** (2004). According to its manual, it may be copied freely for amateur radio use only, with no profit involved. Since version 1.4.0 this repository includes the original, unmodified `UIDIGI.BIN` in [`firmware/`](firmware/), with its terms in [`firmware/LICENSE-UIDIGI.txt`](firmware/LICENSE-UIDIGI.txt). The MIT license does not cover that folder.
+UIDIGI is free (copyrighted) firmware by Marco Savegnago, IW3FQG. It is burned into the EPROM of a TNC-2 and turns it into a stand-alone APRS digipeater, with no computer attached. The latest published version is **1.9 beta 3** (2004). According to its manual, it may be copied freely for amateur radio use only, with no profit involved. This repository keeps in [`firmware/`](firmware/), unmodified, the original `UIDIGI.BIN` (since 1.4.0) and the complete `UIDG19B3.ZIP` package (firmware, DOS configurator, English and Italian manuals, FAQ and CHANGES), so it is not lost if the original sites go away. Its terms and the SHA-256 of every file are in [`firmware/LICENSE-UIDIGI.txt`](firmware/LICENSE-UIDIGI.txt). The MIT license does not cover that folder.
 
 ### Hardware
 
@@ -289,7 +289,7 @@ Values follow the documentation listed in References. Anything unverified (e.g. 
 | `firmware.js` | Verificación y lectura del BIN / BIN check and decoding |
 | `uidgcfg.js` | Simulación de UIDGCFG32 / UIDGCFG32 simulation |
 | `binbuild.js` | Armado y controles del .BIN para descargar / Building and checking the downloadable .BIN |
-| `firmware/` | `UIDIGI.BIN` 1.9b3 original de IW3FQG y su licencia (no MIT) / IW3FQG's original `UIDIGI.BIN` 1.9b3 and its license (not MIT) |
+| `firmware/` | `UIDIGI.BIN` 1.9b3 y paquete `UIDG19B3.ZIP` originales de IW3FQG, con su licencia (no MIT) / IW3FQG's original `UIDIGI.BIN` 1.9b3 and `UIDG19B3.ZIP` package, with their license (not MIT) |
 | `tests/` | Tests, escenarios, matriz y archivos de referencia / Tests, scenarios, matrix and reference files |
 | `tools/verify.html` | Comparación byte a byte con el programa real / Byte-by-byte check against the real program |
 | `docs/` | Análisis de UIDGCFG32, matriz y fuentes / UIDGCFG32 analysis, matrix and sources |
@@ -311,4 +311,4 @@ Values follow the documentation listed in References. Anything unverified (e.g. 
 
 ## Licencia / License
 
-Código / Code: MIT. Imágenes de `img/` / Images in `img/`: según sus autores / per their authors. `firmware/UIDIGI.BIN`: © Marco Savegnago IW3FQG, **no MIT**; solo radioafición y sin fines de lucro / **not MIT**; amateur radio only, no profit ([`firmware/LICENSE-UIDIGI.txt`](firmware/LICENSE-UIDIGI.txt)).
+Código / Code: MIT. Imágenes de `img/` / Images in `img/`: según sus autores / per their authors. `firmware/UIDIGI.BIN` y `firmware/UIDG19B3.ZIP` / and: © Marco Savegnago IW3FQG, **no MIT**; solo radioafición y sin fines de lucro / **not MIT**; amateur radio only, no profit ([`firmware/LICENSE-UIDIGI.txt`](firmware/LICENSE-UIDIGI.txt)).

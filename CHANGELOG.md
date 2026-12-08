@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/). / Format based on Keep a Changelog.
 
+## [1.4.2] - 2026-12-08
+
+### Agregado / Added
+- `firmware/UIDG19B3.ZIP`: el paquete original de UIDIGI 1.9b3, sin modificar (SHA-256 `cd71e2ab…`), para que quede preservado si desaparecen los sitios originales. Su licencia lo permite: solo radioafición y sin fines de lucro. `firmware/LICENSE-UIDIGI.txt` lista el SHA-256 de cada archivo del paquete y aclara qué no se incluye (UIDGCFG32.EXE, UIGOLD.BIN). / The original UIDIGI 1.9b3 package, unmodified, preserved in case the original sites go offline; its license allows it (amateur radio, no profit). The license file lists every file's SHA-256 and what is not included.
+
 ## [1.4.1] - 2026-12-08
 
 ### Cambiado / Changed
