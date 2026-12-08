@@ -2,14 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/). / Format based on Keep a Changelog.
 
-## [Sin publicar] / [Unreleased]
+## [1.4.0] - 2026-12-08
+
+### Agregado / Added
+- **Descarga del .BIN listo para grabar** (paso 5). Todo se hace en el navegador. / **Download of the ready-to-burn .BIN** (step 5), built entirely in the browser.
+  1. Parte del `UIDIGI.BIN` 1.9b3 original, alojado en `firmware/`, y controla su SHA-256. / Starts from the original `UIDIGI.BIN` 1.9b3 hosted in `firmware/` (SHA-256 checked).
+  2. Pone en cero los 20 bytes de las rutas de fábrica de las balizas 2 y 3. El resultado tiene que dar el SHA-256 de UIGOLD.BIN. / Zeroes the 20 factory-path bytes of beacons 2 and 3; the result must match UIGOLD.BIN's SHA-256.
+  3. Aplica la configuración igual que UIDGCFG32. / Applies the configuration exactly like UIDGCFG32.
+  4. Controla que no cambie nada fuera de la zona de configuración y relee cada parámetro. Si algún control falla, no hay descarga. / Checks that nothing outside the configuration area changes and reads every parameter back; no download if any check fails.
+  5. Muestra el SHA-256 y el checksum del programador (suma de bytes, 27C256, relleno FF). / Shows the SHA-256 and the programmer checksum (byte sum, 27C256, FF fill).
+- `binbuild.js` y tests: cada escenario da exactamente la simulación; se rechazan imágenes desconocidas, configuraciones inválidas y resultados alterados; se reproducen los checksums de las EPROM probadas en el aire (`003A69D5` y `003A6A43`). / `binbuild.js` and tests, including the checksums of the EPROMs tested on the air.
+- `firmware/UIDIGI.BIN` (© IW3FQG, sin modificar) con `firmware/LICENSE-UIDIGI.txt`. **La licencia MIT no cubre esa carpeta**: solo radioafición, sin fines de lucro. / `firmware/UIDIGI.BIN` (unmodified) with its own license; **not covered by MIT**.
+
+### Cambiado / Changed
+- El método con UIDGCFG32 queda como alternativa. El aviso de UIGOLD aclara que el .BIN de la página ya parte de UIGOLD. / The UIDGCFG32 route stays as an alternative; the UIGOLD notice says the page's .BIN already starts from UIGOLD.
 
 ### Verificado / Verified
 - **Prueba en el aire con un TNC-2 (MFJ-1274) y UIDIGI 1.9b3.** El mismo `.TXT` se procesó con UIDGCFG32 sobre UIGOLD.BIN (A) y sobre UIDIGI.BIN (B), y las dos EPROM se probaron. / **On-air test with a TNC-2 (MFJ-1274) and UIDIGI 1.9b3**, burning the same `.TXT` on UIGOLD.BIN (A) and UIDIGI.BIN (B).
   - Pregunta B: el SSID que queda en una ruta vaciada (0x0D6 en B) no se transmite; la baliza 3 sale directa con las dos imágenes. / Question B: the SSID left in a cleared path is not transmitted.
   - Pregunta C: los textos sin CR salen completos. / Question C: texts without CR are fine.
   - Digipeo New-N, intervalos e identificación horaria funcionan como se esperaba. / New-N digipeating, intervals and the hourly ID work as expected.
-  - Detalle en `docs/PRUEBA-EN-EL-AIRE.md`. La descarga del BIN sigue deshabilitada. / Details in `docs/PRUEBA-EN-EL-AIRE.md`. BIN download stays disabled.
+  - Detalle en `docs/PRUEBA-EN-EL-AIRE.md`. Con estos resultados se habilitó la descarga del BIN. / Details in `docs/PRUEBA-EN-EL-AIRE.md`. These results enabled the BIN download.
 
 ## [1.3.2] - 2026-12-03
 

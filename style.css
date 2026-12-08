@@ -141,3 +141,8 @@ details.burn { max-width: none; margin-top: 1.25rem; }
 .fwtable tr.kept td { background: rgba(255, 193, 7, .15); }
 .fwconsole { background: var(--line); padding: .5em .75em; font-size: .85em; overflow-x: auto; white-space: pre-wrap; }
 #a-trap { display: block; margin: .25rem 0 .4rem; max-width: 100%; }
+
+/* Descarga del .BIN (1.4.0) */
+.binbox { border: 1px solid var(--line, #d0d7de); border-radius: 8px; padding: .75rem 1rem; margin: 1rem 0; }
+.binbox h3 { margin: 0 0 .25rem; font-size: 1.05rem; }
+.binbox .fwchecks code { font-size: .85em; }

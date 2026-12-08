@@ -524,9 +524,52 @@
     setTimeout(() => (btn.textContent = t("copy")), 1500);
   });
 
-  // ---- Verificación de la imagen UIDIGI.BIN (solo lectura, sin descarga) ----
+  // ---- Imagen de partida verificada (firmware/UIDIGI.BIN) ----------------
   const FW = window.UIDIGI_FW;
   const SIM = window.UIDGCFG32_SIM;
+  const BB = window.UIDIGI_BIN;
+
+  // ---- Descarga del .BIN (binbuild.js) ------------------------------------
+  // La imagen de partida se baja del mismo sitio una sola vez; todo lo demás corre en el navegador.
+  let binBase = null, binBasePromise = null, binBuilt = null, binSeq = 0;
+  const binName = () => ((values.DigipeaterCallsign || "UIDIGI").trim().toUpperCase() || "UIDIGI")
+    .replace(/[^A-Z0-9-]/g, "_") + ".BIN";
+  function binStatus(cls, html) { const p = $("#bin-status"); p.className = "msg " + cls; p.innerHTML = html; }
+  async function refreshBin() {
+    const seq = ++binSeq;
+    binBuilt = null;
+    $("#download-bin").disabled = true;
+    $("#bin-info").hidden = true;
+    if (Object.keys(wizardErrors()).length || Object.keys(U.validate(values)).length) { binStatus("bad", esc(t("bin.cfgerr"))); return; }
+    if (!binBase) {
+      binStatus("", esc(t("bin.loading")));
+      binBasePromise = binBasePromise || BB.loadBase(FW, (u) => fetch(u, { cache: "no-cache" }));
+      binBase = await binBasePromise;
+      if (binBase.error) { const e = binBase.error; binBase = null; binBasePromise = null; if (seq === binSeq) binStatus("bad", esc(t("bin.err." + e))); return; }
+    }
+    const r = await BB.build({ U, F: FW, G: SIM }, binBase, values);
+    if (seq !== binSeq) return; // la configuración cambió mientras se armaba
+    if (!r.ok) { binStatus("bad", esc(t("bin.fail", { why: r.errors.join("; ") }))); return; }
+    binBuilt = r;
+    binStatus("ok", esc(t("bin.ready", { name: binName() })));
+    const li = (k, v) => `<li>${esc(t(k))}: <code>${esc(v)}</code></li>`;
+    $("#bin-info").innerHTML = li("bin.i.base", t("bin.base")) + li("bin.i.size", t("bin.sizev", { n: r.size }))
+      + li("bin.i.sum", r.sum) + li("bin.i.sha", r.sha256)
+      + (r.result.console.length > 1 ? li("bin.i.msg", r.result.console.slice(1).join(" / ")) : "");
+    $("#bin-info").hidden = false;
+    $("#download-bin").disabled = false;
+  }
+  $("#download-bin").addEventListener("click", () => {
+    // Solo se entrega la imagen armada con la configuración actual.
+    if (!binBuilt || binBuilt.txt !== U.generate(values)) { refreshBin(); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([binBuilt.image], { type: "application/octet-stream" }));
+    a.download = binName();
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  // ---- Verificación de una imagen propia (solo lectura, sin descarga) -------
   let fw = null; // { name, bytes, hash }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   $("#fw-file").addEventListener("change", async (ev) => {
@@ -618,6 +661,7 @@
     updateExpert(cfgErrors);
     $("#preview").textContent = U.generate(values, { eol: "\n" });
     renderFw();
+    if (step === LAST_STEP) refreshBin();
     save();
   }
 

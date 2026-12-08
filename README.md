@@ -14,7 +14,7 @@ Respondés unas preguntas y descargás el `.txt` listo para procesar con el conf
 
 ### ¿Qué es UIDIGI?
 
-UIDIGI es un firmware gratuito (con copyright) de Marco Savegnago, IW3FQG. Se graba en la EPROM de un TNC-2 y lo convierte en un digipeater APRS autónomo, sin computadora conectada. La última versión publicada es la **1.9 beta 3** (2004). Según su manual, se puede copiar libremente solo para uso de radioaficionados y sin fines de lucro. Este repositorio no incluye el firmware.
+UIDIGI es un firmware gratuito (con copyright) de Marco Savegnago, IW3FQG. Se graba en la EPROM de un TNC-2 y lo convierte en un digipeater APRS autónomo, sin computadora conectada. La última versión publicada es la **1.9 beta 3** (2004). Según su manual, se puede copiar libremente solo para uso de radioaficionados y sin fines de lucro. Desde la versión 1.4.0, este repositorio incluye el `UIDIGI.BIN` original, sin modificar, en [`firmware/`](firmware/), con sus condiciones en [`firmware/LICENSE-UIDIGI.txt`](firmware/LICENSE-UIDIGI.txt). La licencia MIT no cubre esa carpeta.
 
 ### Hardware
 
@@ -84,6 +84,10 @@ Una clave **ausente** siempre conserva el valor del `.BIN`. Por eso:
 
 ### Cómo grabar la EPROM
 
+**Lo más simple (1.4.0):** en el paso 5, **Descargar .BIN** te da la imagen lista para grabar. La página parte del `UIDIGI.BIN` original de `firmware/` y le pone en cero las rutas de fábrica de las balizas 2 y 3. El resultado tiene que dar el SHA-256 de UIGOLD.BIN. Después escribe tu configuración igual que UIDGCFG32 y relee cada parámetro. Todo corre en el navegador. Después de grabar, compará el checksum del programador con el que muestra la página. Grabala como en los pasos 4 a 6.
+
+**Con UIDGCFG32 (alternativa):**
+
 1. Descargá UIDIGI 1.9 beta 3 (`UIDG19B3.ZIP`) desde la [página de IW3FQG](https://www.ir3ip.net/iw3fqg/uidigi-e.htm), y [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin) de N8DEU para usarlo en lugar de `UIDIGI.BIN`.
 2. Generá el `.txt` con esta página.
 3. Renombrá el `.BIN` y el `.TXT` con tu indicativo y ejecutá, en una ventana `cmd` de Windows, el configurador de Windows `UIDGCFG32.EXE` (2005, paquete UITOOLS32; también viene en [UIdigi-Eprom-Tools](http://wa8lmf.net/miscinfo/UIdigi-Eprom-Tools.exe) de WA8LMF; N8DEU lo llama "UIDFCFG32"):
@@ -110,7 +114,7 @@ El nombre del objeto de repetidora es la frecuencia completada con espacios hast
 
 En el paso 5 podés elegir tu `UIDIGI.BIN` o `UIGOLD.BIN`. Se lee solo en el navegador y se comprueba tamaño (32 039 bytes), firma `UIDIGI19` en 0x03B y SHA-256 (reconoce UIDIGI.BIN 1.9b3 y UIGOLD.BIN). Después simula lo que haría `UIDGCFG32.EXE` con el `.TXT` que descargás: muestra los bytes que cambian campo por campo, los mensajes del programa y garantiza que nada fuera de 0x03B–0x4C4 se toca.
 
-La simulación ([`uidgcfg.js`](uidgcfg.js)) reproduce el código de UIDGCFG32 según su desensamblado ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) y es determinista. **El 2026-12-03 se comparó byte a byte con el `UIDGCFG32.EXE` real en Windows: los 18 casos de la matriz dieron idénticos** (imagen, mensajes y código de salida; informe en [docs/verificacion/UIDGCFG32-2026-12-03.json](docs/verificacion/UIDGCFG32-2026-12-03.json)). La matriz incluye el perfil Full que genera la app (M16). Para repetir la comparación: [docs/MATRIZ.md](docs/MATRIZ.md) y [`tools/verify.html`](tools/verify.html). **El 2026-12-08 se probó en el aire con un TNC-2 (MFJ-1274):** los restos de una ruta vaciada no se transmiten y los textos sin CR salen bien (preguntas B y C de [docs/UIDGCFG32.md](docs/UIDGCFG32.md); detalle en [docs/PRUEBA-EN-EL-AIRE.md](docs/PRUEBA-EN-EL-AIRE.md#resultados-2026-12-08)). La descarga del BIN sigue deshabilitada por ahora. Las fuentes y sus contradicciones, por versión, están en [docs/FUENTES.md](docs/FUENTES.md).
+La simulación ([`uidgcfg.js`](uidgcfg.js)) reproduce el código de UIDGCFG32 según su desensamblado ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) y es determinista. **El 2026-12-03 se comparó byte a byte con el `UIDGCFG32.EXE` real en Windows: los 18 casos de la matriz dieron idénticos** (imagen, mensajes y código de salida; informe en [docs/verificacion/UIDGCFG32-2026-12-03.json](docs/verificacion/UIDGCFG32-2026-12-03.json)). La matriz incluye el perfil Full que genera la app (M16). Para repetir la comparación: [docs/MATRIZ.md](docs/MATRIZ.md) y [`tools/verify.html`](tools/verify.html). **El 2026-12-08 se probó en el aire con un TNC-2 (MFJ-1274):** los restos de una ruta vaciada no se transmiten y los textos sin CR salen bien (preguntas B y C de [docs/UIDGCFG32.md](docs/UIDGCFG32.md); detalle en [docs/PRUEBA-EN-EL-AIRE.md](docs/PRUEBA-EN-EL-AIRE.md#resultados-2026-12-08)). Con eso, **desde la 1.4.0 la página permite descargar el BIN** (ver [Cómo grabar la EPROM](#cómo-grabar-la-eprom)). El BIN que arma reproduce los checksums de las dos EPROM probadas en el aire: `003A69D5` sobre UIGOLD y `003A6A43` sobre UIDIGI.BIN (test). Las fuentes y sus contradicciones, por versión, están en [docs/FUENTES.md](docs/FUENTES.md).
 
 ### Verificación del perfil Full
 
@@ -145,7 +149,7 @@ Answer a few questions and download a `.txt` ready to be processed with the UIDI
 
 ### What is UIDIGI?
 
-UIDIGI is free (copyrighted) firmware by Marco Savegnago, IW3FQG. It is burned into the EPROM of a TNC-2 and turns it into a stand-alone APRS digipeater, with no computer attached. The latest published version is **1.9 beta 3** (2004). According to its manual, it may be copied freely for amateur radio use only, with no profit involved. This repository does not include the firmware.
+UIDIGI is free (copyrighted) firmware by Marco Savegnago, IW3FQG. It is burned into the EPROM of a TNC-2 and turns it into a stand-alone APRS digipeater, with no computer attached. The latest published version is **1.9 beta 3** (2004). According to its manual, it may be copied freely for amateur radio use only, with no profit involved. Since version 1.4.0 this repository includes the original, unmodified `UIDIGI.BIN` in [`firmware/`](firmware/), with its terms in [`firmware/LICENSE-UIDIGI.txt`](firmware/LICENSE-UIDIGI.txt). The MIT license does not cover that folder.
 
 ### Hardware
 
@@ -215,6 +219,10 @@ A **missing** key always keeps the `.BIN` value. Therefore:
 
 ### How to burn the EPROM
 
+**The simplest way (1.4.0):** in step 5, **Download .BIN** gives you the image ready to burn. The page starts from the original `UIDIGI.BIN` in `firmware/` and zeroes the factory paths of beacons 2 and 3. The result must match the SHA-256 of UIGOLD.BIN. It then writes your configuration exactly like UIDGCFG32 and reads every parameter back. Everything runs in the browser. After burning, compare the programmer's checksum with the one the page shows. Burn it as in steps 4 to 6.
+
+**With UIDGCFG32 (alternative):**
+
 1. Download UIDIGI 1.9 beta 3 (`UIDG19B3.ZIP`) from the [IW3FQG page](https://www.ir3ip.net/iw3fqg/uidigi-e.htm), and N8DEU's [UIGOLD.BIN](https://www.qsl.net/n8deu/uigold.bin) to use instead of `UIDIGI.BIN`.
 2. Generate the `.txt` with this page.
 3. Rename the `.BIN` and the `.TXT` after your callsign and, in a Windows `cmd` window, run the Windows tool `UIDGCFG32.EXE` (2005, UITOOLS32 package; also in WA8LMF's [UIdigi-Eprom-Tools](http://wa8lmf.net/miscinfo/UIdigi-Eprom-Tools.exe); N8DEU calls it "UIDFCFG32"):
@@ -241,7 +249,7 @@ The repeater object name is the frequency padded with spaces to 9 characters ([f
 
 In step 5 you can pick your `UIDIGI.BIN` or `UIGOLD.BIN`. It is read only in the browser; size (32,039 bytes), the `UIDIGI19` signature at 0x03B and SHA-256 are checked (UIDIGI.BIN 1.9b3 and UIGOLD.BIN are recognized). It then simulates what `UIDGCFG32.EXE` would do with the `.TXT` you download: it lists the bytes that change field by field and the program messages, and guarantees nothing outside 0x03B–0x4C4 is touched.
 
-The simulation ([`uidgcfg.js`](uidgcfg.js)) follows UIDGCFG32's code according to its disassembly ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) and is deterministic. **On 2026-12-03 it was compared byte by byte with the real `UIDGCFG32.EXE` on Windows: all 18 matrix cases were identical** (image, messages and exit code; report in [docs/verificacion/UIDGCFG32-2026-12-03.json](docs/verificacion/UIDGCFG32-2026-12-03.json)). The matrix includes the Full profile the app generates (M16). To repeat the comparison: [docs/MATRIZ.md](docs/MATRIZ.md) and [`tools/verify.html`](tools/verify.html). **On 2026-12-08 it was tested on the air with a TNC-2 (MFJ-1274):** the leftovers of a cleared path are not transmitted and texts without CR come out fine (questions B and C in [docs/UIDGCFG32.md](docs/UIDGCFG32.md); details in [docs/PRUEBA-EN-EL-AIRE.md](docs/PRUEBA-EN-EL-AIRE.md#resultados-2026-12-08), Spanish). BIN download stays disabled for now. Sources and their contradictions, by version, are in [docs/FUENTES.md](docs/FUENTES.md).
+The simulation ([`uidgcfg.js`](uidgcfg.js)) follows UIDGCFG32's code according to its disassembly ([docs/UIDGCFG32.md](docs/UIDGCFG32.md)) and is deterministic. **On 2026-12-03 it was compared byte by byte with the real `UIDGCFG32.EXE` on Windows: all 18 matrix cases were identical** (image, messages and exit code; report in [docs/verificacion/UIDGCFG32-2026-12-03.json](docs/verificacion/UIDGCFG32-2026-12-03.json)). The matrix includes the Full profile the app generates (M16). To repeat the comparison: [docs/MATRIZ.md](docs/MATRIZ.md) and [`tools/verify.html`](tools/verify.html). **On 2026-12-08 it was tested on the air with a TNC-2 (MFJ-1274):** the leftovers of a cleared path are not transmitted and texts without CR come out fine (questions B and C in [docs/UIDGCFG32.md](docs/UIDGCFG32.md); details in [docs/PRUEBA-EN-EL-AIRE.md](docs/PRUEBA-EN-EL-AIRE.md#resultados-2026-12-08), Spanish). With that, **since 1.4.0 the page offers the BIN download** (see How to burn the EPROM). The BIN it builds reproduces the checksums of both EPROMs tested on the air: `003A69D5` on UIGOLD and `003A6A43` on UIDIGI.BIN (test). Sources and their contradictions, by version, are in [docs/FUENTES.md](docs/FUENTES.md).
 
 ### Full profile check
 
@@ -280,6 +288,8 @@ Values follow the documentation listed in References. Anything unverified (e.g. 
 | `img/` | Símbolos APRS / APRS symbols |
 | `firmware.js` | Verificación y lectura del BIN / BIN check and decoding |
 | `uidgcfg.js` | Simulación de UIDGCFG32 / UIDGCFG32 simulation |
+| `binbuild.js` | Armado y controles del .BIN para descargar / Building and checking the downloadable .BIN |
+| `firmware/` | `UIDIGI.BIN` 1.9b3 original de IW3FQG y su licencia (no MIT) / IW3FQG's original `UIDIGI.BIN` 1.9b3 and its license (not MIT) |
 | `tests/` | Tests, escenarios, matriz y archivos de referencia / Tests, scenarios, matrix and reference files |
 | `tools/verify.html` | Comparación byte a byte con el programa real / Byte-by-byte check against the real program |
 | `docs/` | Análisis de UIDGCFG32, matriz y fuentes / UIDGCFG32 analysis, matrix and sources |
@@ -301,4 +311,4 @@ Values follow the documentation listed in References. Anything unverified (e.g. 
 
 ## Licencia / License
 
-Código / Code: MIT. Imágenes de `img/` / Images in `img/`: según sus autores / per their authors.
+Código / Code: MIT. Imágenes de `img/` / Images in `img/`: según sus autores / per their authors. `firmware/UIDIGI.BIN`: © Marco Savegnago IW3FQG, **no MIT**; solo radioafición y sin fines de lucro / **not MIT**; amateur radio only, no profit ([`firmware/LICENSE-UIDIGI.txt`](firmware/LICENSE-UIDIGI.txt)).
