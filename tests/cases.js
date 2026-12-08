@@ -297,6 +297,100 @@
     eq(G.diff(r.image, b).map((d) => [d.offset, d.a, d.b]), [[0x09D, 0x60, 0x00], [0x0D6, 0x6E, 0x00]]);
   });
 
+  // ---- 1.4.0: descarga del .BIN (binbuild.js + firmware/UIDIGI.BIN) ----------------
+  // ctx.B es binbuild.js; ctx.binary(ruta) devuelve los bytes de un archivo del repo.
+  const realBase = async ({ B, F, binary }) => {
+    const u = await binary(B.BASE_URL);
+    const base = await B.baseFromUidigi(F, u);
+    return { u, base };
+  };
+
+  test("firmware/UIDIGI.BIN es el original y la derivación da UIGOLD.BIN", async (ctx) => {
+    const { B, F, eq, ok, fixture } = ctx;
+    const { u, base } = await realBase(ctx);
+    eq(u.length, F.SIZE);
+    const h = await F.sha256(u);
+    ok(h === null || h === B.UIDIGI_SHA, "SHA-256 de UIDIGI.BIN");
+    if (h === null) return; // sin WebCrypto no se puede seguir
+    eq(base.error, undefined);
+    eq(base.hash, B.UIGOLD_SHA);
+    const diff = []; for (let i = 0; i < u.length; i++) if (u[i] !== base.bytes[i]) diff.push(i);
+    eq(diff.length, 20);
+    for (const i of diff) ok(B.GOLD_ZERO.some(([a, b]) => i >= a && i <= b) && base.bytes[i] === 0, "byte " + F.toHex(i));
+    // La zona de configuración coincide con el fixture de UIGOLD.
+    const { seg } = await image(F, fixture, "UIGOLD-cfg.hex");
+    eq(Array.from(base.bytes.subarray(F.SIG_OFFSET, F.CFG_END)), Array.from(seg));
+  });
+
+  test("checksum del programador", ({ B, eq }) => {
+    eq(B.programmerSum(new Uint8Array(0)), "007F8000"); // 27C256 vacía: 32768 × FF
+    eq(B.programmerSum(new Uint8Array([1, 2, 3])), (0xFF * 32765 + 6).toString(16).toUpperCase().padStart(8, "0"));
+  });
+
+  test("descarga del .BIN: cada escenario da exactamente la simulación de UIDGCFG32", async (ctx) => {
+    const { U, S, F, G, B, eq, ok } = ctx;
+    const { base } = await realBase(ctx);
+    if (base.error === "nocrypto") return;
+    for (const s of S) {
+      const cfg = U.buildConfig(s.answers);
+      const r = await B.build({ U, F, G }, base, cfg);
+      eq([r.ok, r.errors], [true, []], s.id);
+      eq(Array.from(r.image), Array.from(G.simulate(base.bytes, U.generate(cfg)).image), s.id + " bytes");
+      for (let i = 0; i < r.image.length; i++) if (i < F.CFG_START || i >= F.CFG_END) ok(r.image[i] === base.bytes[i], s.id + " fuera de zona");
+      eq(r.sum, B.programmerSum(r.image));
+      eq(r.sha256, await F.sha256(r.image));
+      eq(r.size, F.SIZE);
+    }
+  });
+
+  test("descarga del .BIN: mismo TXT sobre UIDIGI.BIN y UIGOLD.BIN difiere en 0x6E de checksum", async (ctx) => {
+    const { U, S, F, G, B, eq } = ctx;
+    const { u, base } = await realBase(ctx);
+    if (base.error === "nocrypto") return;
+    const txt = U.generate(U.buildConfig(S.find((x) => x.id === "full-lu9cns-1").answers));
+    const a = G.simulate(base.bytes, txt).image, b = G.simulate(u, txt).image;
+    eq(parseInt(B.programmerSum(b), 16) - parseInt(B.programmerSum(a), 16), 0x6E);
+  });
+
+  // EPROM A y B de la prueba en el aire (docs/PRUEBA-EN-EL-AIRE.md): checksums leídos en el programador GQ-4x4.
+  test("descarga del .BIN: reproduce los checksums de las EPROM probadas en el aire", async (ctx) => {
+    const { U, S, F, G, B, eq } = ctx;
+    const { u, base } = await realBase(ctx);
+    if (base.error === "nocrypto") return;
+    const cfg = Object.assign(U.buildConfig(S.find((x) => x.id === "full-lu9cns-1").answers), {
+      Beacon1Path: "WIDE2-2", Beacon2Path: "WIDE2-2", Beacon3Path: "",
+      Beacon1Interval: 1800, Beacon2Interval: 1790, Beacon3Interval: 580,
+      Beacon1Text: "!3433.94S/05829.61W#PHG5340 UIDIGI en prueba",
+      Beacon2Text: ";146.805  *111111z3435.22S/05829.86WrT088 -060 R30k Repetidora VHF",
+      Beacon3Text: ">Prueba baliza 3", InfoText: "UIDIGI en prueba",
+    });
+    const r = await B.build({ U, F, G }, base, cfg);
+    eq([r.ok, r.sum], [true, "003A69D5"], "EPROM A (UIGOLD)");
+    eq(B.programmerSum(G.simulate(u, U.generate(cfg)).image), "003A6A43", "EPROM B (UIDIGI)");
+  });
+
+  test("descarga del .BIN: rechaza imágenes desconocidas, configuraciones inválidas y resultados alterados", async (ctx) => {
+    const { U, S, F, G, B, eq, ok } = ctx;
+    const { u, base } = await realBase(ctx);
+    if (base.error === "nocrypto") return;
+    const cfg = U.buildConfig(S.find((x) => x.id === "full-lu9cns-1").answers);
+    const ctxm = { U, F, G };
+    // Firmware alterado: un byte de código cambiado.
+    const bad = new Uint8Array(u); bad[0x1000] ^= 0xFF;
+    eq((await B.baseFromUidigi(F, bad)).error, "basehash");
+    const bad2 = new Uint8Array(base.bytes); bad2[0x1000] ^= 0xFF;
+    eq((await B.build(ctxm, { bytes: bad2 }, cfg)).errors, ["baseunknown"]);
+    eq((await B.build(ctxm, null, cfg)).errors, ["nobase"]);
+    // Configuración inválida.
+    eq((await B.build(ctxm, base, Object.assign({}, cfg, { TxDelay: 0 }))).errors, ["cfg"]);
+    // Simulador que toca un byte de código: lo detecta el control de zona.
+    const Gout = { simulate: (img, txt) => { const r = G.simulate(img, txt); r.image[0x2000] ^= 1; return r; } };
+    ok(/^outside/.test((await B.build({ U, F, G: Gout }, base, cfg)).errors[0]), "fuera de zona");
+    // Simulador que escribe mal un valor: lo detecta la relectura.
+    const Gin = { simulate: (img, txt) => { const r = G.simulate(img, txt); r.image[0x318] ^= 1; return r; } };
+    eq((await B.build({ U, F, G: Gin }, base, cfg)).errors, ["readback: TxDelay"]);
+  });
+
   // ---- Perfil Full: archivo real LU9CNS-1 -------------------------------------------
   test("perfil Full: el archivo real LU9CNS-1 coincide con el asistente", async ({ U, S, fixture, eq }) => {
     const { values, unknown } = U.parse(await fixture("user-full-LU9CNS-1.TXT"));
