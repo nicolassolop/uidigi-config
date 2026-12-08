@@ -114,7 +114,7 @@ Para un .TXT completo generado por la app, la configuración que el firmware lee
 **10. Generar el BIN desde JavaScript.**
 - `uidgcfg.js` reproduce el programa completo a partir del texto del .TXT y es **determinista**: la misma entrada da los mismos bytes, sin depender de la fecha ni del entorno.
 - Las predicciones escritas a mano para los 18 casos de la matriz coinciden con la simulación (test).
-- La comparación con el programa real se hizo el 2026-12-03: 18 de 18 casos idénticos ([MATRIZ.md](MATRIZ.md)). Las dudas del firmware (B y C) se respondieron en el aire el 2026-12-08. **La descarga del BIN sigue deshabilitada** hasta que se decida habilitarla.
+- La comparación con el programa real se hizo el 2026-12-03: 18 de 18 casos idénticos ([MATRIZ.md](MATRIZ.md)). Las dudas del firmware (B y C) se respondieron en el aire el 2026-12-08. Desde la versión 1.4.0 la app permite descargar el BIN: [`binbuild.js`](../binbuild.js) parte del `UIDIGI.BIN` original, lo lleva a UIGOLD y controla el resultado. Reproduce los checksums de las EPROM probadas en el aire.
 
 ## Cambios en la app que salen de este análisis
 

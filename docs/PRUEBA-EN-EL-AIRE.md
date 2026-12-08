@@ -87,7 +87,7 @@ La tabla completa de la prueba del 2026-12-08 está en [Resultados](#resultados-
 ## 7. Después
 
 - Volvé a dejar la baliza 3 como estaba, regenerá el `.TXT` y grabá la versión definitiva sobre **UIGOLD.BIN**.
-- Con los resultados se cierran las dudas B y C en [UIDGCFG32.md](UIDGCFG32.md) y [FUENTES.md](FUENTES.md). Si salen bien, se evalúa habilitar la descarga del BIN generado en el navegador, que ya coincide byte a byte con UIDGCFG32 ([MATRIZ.md](MATRIZ.md)).
+- Con los resultados se cierran las dudas B y C en [UIDGCFG32.md](UIDGCFG32.md) y [FUENTES.md](FUENTES.md). Salieron bien, y en la versión 1.4.0 se habilitó la descarga del BIN generado en el navegador. Ese BIN coincide byte a byte con UIDGCFG32 ([MATRIZ.md](MATRIZ.md)) y reproduce los checksums de las EPROM A y B de esta prueba.
 
 ## Resultados (2026-12-08)
 
