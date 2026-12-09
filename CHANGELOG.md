@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/). / Format based on Keep a Changelog.
 
+## [1.4.3] - 2026-12-09
+
+### Documentación / Documentation
+- Nueva fuente: el documento de Ron Stordahl, N5IN, *Shoehorning the 'New n-N Paradigm' into UIDIGI v1.9 Beta 3* (v2.3, 2006): http://dxspots.com/FIX14439_UIDIGI-ROM.html. Confirma por su cuenta las direcciones 0x344/0x346 y el error del UIDGCFG de DOS que viene en UIDG19B3.ZIP, que nosotros habíamos encontrado con la matriz. Agregado en `docs/FUENTES.md`, `docs/VERIFICACION-FULL-DIGI.md`, las Referencias del README y el enlace "Más información" de la app. / New source: N5IN's 2006 paper, which independently confirms the 0x344/0x346 offsets and the DOS UIDGCFG bug. Added to the source docs, README references and the app's "More information" links.
+
 ## [1.4.2] - 2026-12-08
 
 ### Agregado / Added

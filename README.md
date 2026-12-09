@@ -94,7 +94,7 @@ Una clave **ausente** siempre conserva el valor del `.BIN`. Por eso:
    ```
    UIDGCFG32 LU1ABC.BIN LU1ABC.TXT
    ```
-   **No uses el `UIDGCFG.EXE` de DOS que trae UIDG19B3.ZIP.** Se probó con la matriz: escribe el valor de UIFLOODOptions también en UITRACEOptions, así que con el archivo de esta página quedaría 6 en vez de 2. N8DEU ya lo había reportado, y UIGOLD.BIN no lo corrige. UIDGCFG32 da exactamente lo que muestra la vista previa del paso 5.
+   **No uses el `UIDGCFG.EXE` de DOS que trae UIDG19B3.ZIP.** Se probó con la matriz: escribe el valor de UIFLOODOptions también en UITRACEOptions, así que con el archivo de esta página quedaría 6 en vez de 2. N8DEU y [N5IN](http://dxspots.com/FIX14439_UIDIGI-ROM.html) ya lo habían reportado (N5IN da las mismas direcciones, 0x344 y 0x346), y UIGOLD.BIN no lo corrige. UIDGCFG32 da exactamente lo que muestra la vista previa del paso 5.
 4. Grabá el `.BIN` en una 27C256 (o en la mitad alta de una 27C512) con un programador como TL866/T48 o Willem.
 5. Instalá el chip con el TNC apagado, respetando la orientación.
 6. Al encenderlo, el digi transmite una baliza, y cada 60 minutos un ID `UIDIGI`. Verificalo en [aprs.fi](https://aprs.fi).
@@ -229,7 +229,7 @@ A **missing** key always keeps the `.BIN` value. Therefore:
    ```
    UIDGCFG32 N0CALL.BIN N0CALL.TXT
    ```
-   **Do not use the DOS `UIDGCFG.EXE` from UIDG19B3.ZIP.** The test matrix showed it writes the UIFLOODOptions value into UITRACEOptions too, so with this page's file you would get 6 instead of 2. N8DEU had reported this, and UIGOLD.BIN does not fix it. UIDGCFG32 produces exactly what the step 5 preview shows.
+   **Do not use the DOS `UIDGCFG.EXE` from UIDG19B3.ZIP.** The test matrix showed it writes the UIFLOODOptions value into UITRACEOptions too, so with this page's file you would get 6 instead of 2. N8DEU and [N5IN](http://dxspots.com/FIX14439_UIDIGI-ROM.html) had reported this (N5IN gives the same offsets, 0x344 and 0x346), and UIGOLD.BIN does not fix it. UIDGCFG32 produces exactly what the step 5 preview shows.
 4. Burn the `.BIN` into a 27C256 (or the upper half of a 27C512) with a programmer such as a TL866/T48 or Willem.
 5. Install the chip with the TNC powered off, matching the orientation notch.
 6. At power-up the digi sends a beacon, and every 60 minutes a `UIDIGI` ID. Check it on [aprs.fi](https://aprs.fi).
@@ -299,6 +299,7 @@ Values follow the documentation listed in References. Anything unverified (e.g. 
 
 - UIDIGI 1.9 beta 3 (IW3FQG): https://www.ir3ip.net/iw3fqg/uidigi-e.htm — `UIDG19B3.ZIP`: `UIDIGI.TXT`, `UIDIGIE.DOC`, `FAQ.TXT`, `CHANGES.TXT`
 - N8DEU, UIDIGI 1.9 EPROM settings: https://www.qsl.net/n8deu/uidigi_eprom_settings.htm
+- N5IN, Shoehorning the 'New n-N Paradigm' into UIDIGI v1.9 Beta 3 (2006): http://dxspots.com/FIX14439_UIDIGI-ROM.html
 - VE3WGX, APRS Telemetry with UIDIGI: https://www.qsl.net/ve3wgx/APRS%20Telemetry%20with%20UIDIGI.htm
 - APRS frequency objects: http://www.aprs.org/info/freqspec.txt
 - APRS symbols: http://www.aprs.org/symbols/symbols-new.txt
